@@ -1,800 +1,551 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DevNet Associate v1.0 — Course Final Exam Reviewer (107 Questions)</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laravel Reviewer: Intervention Image, CRUD and REST API</title>
 <style>
-  :root {
-    --bg: #f4f6fa;
-    --surface: #ffffff;
-    --surface-2: #f8fafc;
-    --text: #0f172a;
-    --muted: #475569;
-    --border: #e2e8f0;
-    --primary: #049fd9;
-    --primary-dark: #0277a8;
-    --accent: #0d274d;
-    --correct-bg: #ecfdf5;
-    --correct-border: #10b981;
-    --correct-text: #065f46;
-    --wrong-bg: #fef2f2;
-    --wrong-border: #ef4444;
-    --wrong-text: #991b1b;
-    --code-bg: #0f172a;
-    --code-text: #e2e8f0;
-    --badge-bg: #e0f2fe;
-    --badge-text: #0369a1;
-    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  :root{
+    --accent:#e8412f; --accent-soft:#fdecea; --ink:#1c1f24; --muted:#636a75;
+    --line:#e3e5e9; --bg:#f6f7f9; --card:#ffffff;
+    --ok:#15803d; --ok-bg:#ecfdf3; --ok-line:#86efac;
+    --bad:#c62828; --bad-bg:#fff1f1; --bad-line:#fca5a5;
+    --code-bg:#f1f3f6; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   }
-  [data-theme="dark"] {
-    --bg: #0b1120;
-    --surface: #111827;
-    --surface-2: #1e293b;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --border: #293548;
-    --primary: #38bdf8;
-    --primary-dark: #0ea5e9;
-    --accent: #1e3a5f;
-    --correct-bg: #052e16;
-    --correct-border: #22c55e;
-    --correct-text: #86efac;
-    --wrong-bg: #450a0a;
-    --wrong-border: #f87171;
-    --wrong-text: #fca5a5;
-    --code-bg: #020617;
-    --code-text: #e2e8f0;
-    --badge-bg: #0c4a6e;
-    --badge-text: #7dd3fc;
-    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.55;
-  }
-  header {
-    background: linear-gradient(135deg, #0d274d 0%, #049fd9 100%);
-    color: #fff;
-    padding: 20px 24px;
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.15);
-  }
-  .header-inner {
-    max-width: 1080px;
-    margin: 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .title-block h1 {
-    margin: 0;
-    font-size: 1.25rem;
-    letter-spacing: -0.01em;
-  }
-  .title-block p {
-    margin: 2px 0 0;
-    font-size: 0.85rem;
-    opacity: 0.9;
-  }
-  .header-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-  .btn {
-    border: 1px solid rgba(255,255,255,0.28);
-    background: rgba(255,255,255,0.14);
-    color: #fff;
-    padding: 7px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    font-weight: 600;
-    transition: all 0.15s ease;
-  }
-  .btn:hover { background: rgba(255,255,255,0.25); }
-  .btn.active { background: #fff; color: #0d274d; border-color: #fff; }
-  .btn-solid {
-    background: var(--primary);
-    color: #fff;
-    border: none;
-    padding: 8px 14px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 0.88rem;
-    font-weight: 600;
-  }
-  .btn-solid:hover { background: var(--primary-dark); }
-  .btn-outline {
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--border);
-    padding: 7px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
-
-  main {
-    max-width: 1080px;
-    margin: 20px auto 60px;
-    padding: 0 18px;
-  }
-  .stats-bar {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  .stat-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 16px;
-    box-shadow: var(--shadow);
-  }
-  .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-  .stat-value { font-size: 1.35rem; font-weight: 700; margin-top: 2px; }
-
-  .progress-wrap {
-    background: var(--border);
-    height: 8px;
-    border-radius: 999px;
-    overflow: hidden;
-    margin-bottom: 18px;
-  }
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #049fd9, #10b981);
-    width: 0%;
-    transition: width 0.25s ease;
-  }
-
-  .controls {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 18px;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-  }
-  .controls input[type="search"], .controls select {
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 0.9rem;
-  }
-  .controls input[type="search"] { flex: 1 1 240px; }
-  .controls select { flex: 0 1 auto; }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 20px;
-    margin-bottom: 16px;
-    box-shadow: var(--shadow);
-  }
-  .card-header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .q-num {
-    background: var(--accent);
-    color: #fff;
-    font-weight: 700;
-    font-size: 0.8rem;
-    padding: 3px 9px;
-    border-radius: 6px;
-  }
-  .topic-badge {
-    background: var(--badge-bg);
-    color: var(--badge-text);
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 3px 9px;
-    border-radius: 999px;
-  }
-  .type-badge {
-    background: var(--surface-2);
-    color: var(--muted);
-    border: 1px solid var(--border);
-    font-size: 0.75rem;
-    padding: 2px 8px;
-    border-radius: 999px;
-  }
-  .bookmark-btn {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    border-radius: 8px;
-    padding: 4px 10px;
-    cursor: pointer;
-    font-size: 0.82rem;
-  }
-  .bookmark-btn.saved {
-    background: #fef3c7;
-    border-color: #f59e0b;
-    color: #92400e;
-    font-weight: 600;
-  }
-  .q-text {
-    font-size: 1.02rem;
-    font-weight: 600;
-    margin: 6px 0 14px;
-    white-space: pre-line;
-  }
-  pre.code-block {
-    background: var(--code-bg);
-    color: var(--code-text);
-    padding: 14px;
-    border-radius: 10px;
-    overflow-x: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.84rem;
-    line-height: 1.5;
-    margin: 0 0 14px;
-  }
-  .options-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-  .option-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 10px 13px;
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    background: var(--surface-2);
-    cursor: pointer;
-    transition: all 0.14s ease;
-    font-size: 0.94rem;
-  }
-  .option-item:hover { border-color: var(--primary); }
-  .option-item.selected { border-color: var(--primary); background: rgba(4, 159, 217, 0.1); }
-  .option-item.correct {
-    background: var(--correct-bg);
-    border-color: var(--correct-border);
-    color: var(--correct-text);
-    font-weight: 600;
-  }
-  .option-item.wrong {
-    background: var(--wrong-bg);
-    border-color: var(--wrong-border);
-    color: var(--wrong-text);
-  }
-  .opt-letter {
-    font-weight: 700;
-    min-width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.78rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
-    flex-shrink: 0;
-    margin-top: 1px;
-  }
-  .option-item.correct .opt-letter { background: var(--correct-border); color: #fff; border-color: var(--correct-border); }
-  .option-item.wrong .opt-letter { background: var(--wrong-border); color: #fff; border-color: var(--wrong-border); }
-
-  .match-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 8px 0 12px;
-    font-size: 0.92rem;
-  }
-  .match-table th, .match-table td {
-    border: 1px solid var(--border);
-    padding: 9px 12px;
-    text-align: left;
-  }
-  .match-table th { background: var(--surface-2); font-weight: 700; }
-  .match-key { font-weight: 700; color: var(--primary-dark); width: 32%; }
-  [data-theme="dark"] .match-key { color: var(--primary); }
-
-  .card-footer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    margin-top: 10px;
-  }
-  .explanation {
-    margin-top: 12px;
-    padding: 12px 14px;
-    border-left: 4px solid var(--primary);
-    background: var(--surface-2);
-    border-radius: 0 10px 10px 0;
-    font-size: 0.9rem;
-    color: var(--text);
-  }
-  .explanation strong { color: var(--primary-dark); }
-  [data-theme="dark"] .explanation strong { color: var(--primary); }
-
-  .flashcard-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-top: 14px;
-    flex-wrap: wrap;
-  }
-  .empty-state {
-    text-align: center;
-    padding: 40px 20px;
-    color: var(--muted);
-    background: var(--surface);
-    border-radius: 14px;
-    border: 1px solid var(--border);
-  }
-  .kbd {
-    font-family: ui-monospace, monospace;
-    font-size: 0.78rem;
-    padding: 2px 6px;
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    background: var(--surface-2);
-  }
-  @media (max-width: 640px) {
-    header { padding: 14px 16px; }
-    .card { padding: 15px; }
-  }
+  *{box-sizing:border-box}
+  html{scroll-padding-top:150px}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header.top{position:sticky;top:0;z-index:10;background:#16181d;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  .bar{max-width:980px;margin:0 auto;padding:12px 18px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{font-weight:700;letter-spacing:.2px;font-size:17px;display:flex;align-items:center;gap:8px;margin-right:auto}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+  .brand small{font-weight:400;color:#a9afba;font-size:13px}
+  nav.tabs{max-width:980px;margin:0 auto;padding:10px 18px 0;display:flex;gap:4px;overflow-x:auto}
+  nav.tabs button{all:unset;cursor:pointer;padding:10px 16px;border-radius:10px 10px 0 0;color:#c9ced6;font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center;white-space:nowrap}
+  nav.tabs button:hover{color:#fff;background:#23262d}
+  nav.tabs button.active{background:var(--bg);color:var(--ink)}
+  nav.tabs .pill{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:#2d313a;color:#d6dae1}
+  nav.tabs button.active .pill{background:var(--accent-soft);color:var(--accent)}
+  .toolbar{position:sticky;top:var(--hdr,104px);z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+  .toolbar-in{max-width:980px;margin:0 auto;padding:10px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{all:unset;cursor:pointer;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--muted);font-weight:600}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .toggle{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+  .stats{margin-left:auto;font-size:13px;color:var(--muted);display:flex;gap:12px;align-items:center}
+  .stats b{color:var(--ink)}
+  .progress{height:4px;background:var(--line)}
+  .progress span{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+  .btn{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .btn:hover{border-color:#c8ccd3}
+  main{max-width:980px;margin:0 auto;padding:18px 18px 80px}
+  .intro{color:var(--muted);font-size:14px;margin:4px 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;margin-bottom:14px}
+  .card.correct{border-color:var(--ok-line)}
+  .card.wrong{border-color:var(--bad-line)}
+  .qhead{display:flex;gap:10px;align-items:flex-start}
+  .num{flex:none;font-weight:700;color:var(--accent);min-width:34px;font-size:15px;padding-top:1px}
+  .qtext{font-weight:600;font-size:16px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-bottom:6px}
+  .b-T{background:#eef2ff;color:#4338ca}
+  .b-S{background:#fff7e6;color:#b45309}
+  .b-C{background:#ecfeff;color:#0e7490}
+  code{font-family:var(--mono);font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+  pre{font-family:var(--mono);font-size:13.5px;background:#1e2128;color:#e6e9ef;padding:12px 14px;border-radius:10px;overflow-x:auto;margin:10px 0 4px;line-height:1.55}
+  pre .blank{background:#e8412f;color:#fff;border-radius:4px;padding:0 4px;font-weight:700}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0 44px}
+  @media (max-width:680px){.opts{grid-template-columns:1fr;margin-left:0}.stats{margin-left:0}}
+  .opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14.5px;transition:border-color .15s,background .15s}
+  .opt:hover:not([disabled]){border-color:var(--accent);background:#fffaf9}
+  .opt[disabled]{cursor:default}
+  .opt .letter{flex:none;width:22px;height:22px;border-radius:6px;background:var(--code-bg);color:var(--muted);font-weight:700;font-size:12px;display:grid;place-items:center;margin-top:1px}
+  .opt .otext{word-break:break-word}
+  .opt.is-correct{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.is-correct .letter{background:var(--ok);color:#fff}
+  .opt.is-wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.is-wrong .letter{background:var(--bad);color:#fff}
+  .opt.dim{opacity:.55}
+  .opt code.full{background:none;padding:0;font-size:13.5px}
+  .explain{margin:12px 0 0 44px;padding:10px 14px;border-radius:10px;font-size:14px;border-left:4px solid}
+  @media (max-width:680px){.explain{margin-left:0}}
+  .explain.ok{background:var(--ok-bg);border-color:var(--ok)}
+  .explain.bad{background:var(--bad-bg);border-color:var(--bad)}
+  .explain strong{display:block;margin-bottom:2px}
+  .empty{text-align:center;color:var(--muted);padding:40px 0}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:0 0 30px}
 </style>
 </head>
 <body>
-<header>
-  <div class="header-inner">
-    <div class="title-block">
-      <h1>DevNet Associate (v1.0) — Final Exam Reviewer</h1>
-      <p>107 Questions • Interactive Quiz, Study &amp; Flashcard Modes</p>
-    </div>
-    <div class="header-actions">
-      <button class="btn active" id="modeReview" onclick="setMode('review')">Study / Review</button>
-      <button class="btn" id="modeQuiz" onclick="setMode('quiz')">Quiz Mode</button>
-      <button class="btn" id="modeFlash" onclick="setMode('flash')">Flashcards</button>
-      <button class="btn" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
-    </div>
+<header class="top" id="hdr">
+  <div class="bar">
+    <div class="brand"><span class="dot"></span>Laravel Reviewer <small>300 questions · 3 topics</small></div>
   </div>
+  <nav class="tabs" id="tabs"></nav>
 </header>
-
-<main>
-  <div class="stats-bar">
-    <div class="stat-card">
-      <div class="stat-label">Showing</div>
-      <div class="stat-value" id="statShowing">107 / 107</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Answered (Quiz)</div>
-      <div class="stat-value" id="statAnswered">0 / 107</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Quiz Score</div>
-      <div class="stat-value" id="statScore">—</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Bookmarked</div>
-      <div class="stat-value" id="statBookmarks">0</div>
-    </div>
+<div class="toolbar" id="toolbar">
+  <div class="toolbar-in">
+    <div class="chips" id="chips"></div>
+    <label class="toggle"><input type="checkbox" id="hideAnswered"> Hide answered</label>
+    <div class="stats"><span id="stats" style="display:flex;gap:12px"></span><button class="btn" id="resetBtn" title="Clear your answers for this topic">Reset</button></div>
   </div>
-
-  <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
-
-  <div class="controls">
-    <input type="search" id="searchInput" placeholder="Search questions, commands, ports, APIs, explanations..." oninput="render()" />
-    <select id="topicFilter" onchange="render()">
-      <option value="ALL">All Topics</option>
-    </select>
-    <select id="statusFilter" onchange="render()">
-      <option value="ALL">All Items</option>
-      <option value="BOOKMARKED">Bookmarked Only</option>
-      <option value="UNANSWERED">Unanswered Only</option>
-      <option value="WRONG">Incorrect Only</option>
-    </select>
-    <button class="btn-outline" id="toggleAllBtn" onclick="toggleAllAnswers()">Show All Answers</button>
-    <button class="btn-outline" onclick="shuffleQuestions()">Shuffle</button>
-    <button class="btn-outline" onclick="resetOrder()">Original Order</button>
-    <button class="btn-outline" onclick="resetProgress()">Reset Progress</button>
-  </div>
-
-  <div id="contentArea"></div>
-</main>
+  <div class="progress"><span id="prog"></span></div>
+</div>
+<main id="main"></main>
+<footer>Intervention questions target Intervention Image v3 (with intervention/image-laravel) unless marked “v2”. CRUD and REST API questions target Laravel 10–12.</footer>
 
 <script>
-const QUESTIONS = [{"id": 1, "topic": "Security & Cloud", "type": "single", "q": "A pharmaceutical company wants to contract the services of a cloud provider to store employee data and company-specific applications with strict access security. Which type of cloud would be the most appropriate for this scenario?", "options": ["community cloud", "public cloud", "hybrid cloud", "private cloud"], "answers": [3], "exp": "Private clouds are intended for a specific organization or entity. A private cloud can be set up using the organization's private network or managed by an outside organization with strict access security."}, {"id": 2, "topic": "DevOps & Automation", "type": "single", "q": "What is a function provided by an implementation of a read-only automation solution?", "options": ["the ability to reduce risk by implementing security policies across the network infrastructure via automated changes", "the ability to use GET and SET requests to retrieve and send data across the network infrastructure", "the ability to use an automated request to audit configurations and manually deploy changes in order to implement compliance", "the ability to implement network infrastructure that receives a configuration from a specific centralized server"], "answers": [2], "exp": "A read-only automation scenario can be used to audit configurations automatically and then allow engineers to manually deploy changes to bring configurations back into compliance."}, {"id": 3, "topic": "Networking Fundamentals", "type": "multi", "q": "Data is being sent from a source PC to a destination server. Which three statements correctly describe the function of TCP or UDP in this situation? (Choose three.)", "options": ["The TCP process running on the PC randomly selects the destination port when establishing a session with the server.", "UDP segments are encapsulated within IP packets for transport across the network.", "The TCP source port number identifies the sending host on the network.", "The UDP destination port number identifies the application or service on the server which will handle the data.", "The source port field identifies the running application or service that will handle data returning to the PC.", "TCP is the preferred protocol when a function requires lower network overhead."], "answers": [1, 3, 4], "exp": "Layer 4 port numbers identify the application or service handling the data. The source port is added by the sending device and becomes the destination port on return traffic. Layer 4 segments are encapsulated within IP packets. UDP (not TCP) is used for lower overhead, and source IP (not source port) identifies the sending host."}, {"id": 4, "topic": "Security & Cloud", "type": "single", "q": "What type of attack targets an SQL database using the input field of a user?", "options": ["buffer overflow", "SQL injection", "Cross site scripting", "XML injection"], "answers": [1], "exp": "In an SQL injection attack, an attacker inserts a malicious SQL statement into an entry field on a website where user input is not properly filtered."}, {"id": 5, "topic": "Networking Fundamentals", "type": "single", "q": "Which command can be used on Linux and Mac hosts to get IP addressing information?", "options": ["ipconfig", "ip address", "ifconfig", "networksetup -getinfo"], "answers": [2], "exp": "Administrators use ipconfig on Windows and ifconfig on both Linux and Mac hosts. networksetup -getinfo is Mac-specific, and ip address is Linux-specific."}, {"id": 6, "topic": "Networking Fundamentals", "type": "multi", "q": "What are two reasons a network administrator would segment a network with a Layer 2 switch? (Choose two.)", "options": ["to create fewer collision domains", "to create more broadcast domains", "to enhance user bandwidth", "to isolate ARP request messages from the rest of the network", "to eliminate virtual circuits", "to isolate traffic between segments"], "answers": [2, 5], "exp": "A Layer 2 switch creates temporary point-to-point connections between directly attached transmitting and receiving devices, providing full-bandwidth full-duplex connectivity and isolating traffic between segments (creating more collision domains, not fewer)."}, {"id": 7, "topic": "DevOps & Automation", "type": "single", "q": "Which tool might a developer use as part of a Continuous Integration pipeline in order to build and test source code?", "options": ["SQL", "REST", "Docker", "Jenkins"], "answers": [3], "exp": "CI/CD testing environments commonly include automated build and testing tools such as Jenkins, CircleCI, or Travis CI integrated with version control."}, {"id": 8, "topic": "APIs & REST", "type": "single", "q": "A packet is received by a server. The packet has a destination port number of 8008. What protocol or service is requested?", "options": ["Telnet over SSH", "RESTCONF", "HTTP", "NETCONF"], "answers": [1], "exp": "RESTCONF commonly uses port 8008 (HTTP) or 443/8443 (HTTPS) on Cisco devices."}, {"id": 9, "topic": "Networking Fundamentals", "type": "single", "q": "A network contains multiple VLANs spanning multiple switches. What happens when a device in VLAN 20 sends a broadcast Ethernet frame?", "options": ["Devices in VLAN 20 and the management VLAN see the frame.", "All devices in all VLANs see the frame.", "Only devices that are connected to the local switch see the frame.", "Only devices in VLAN 20 see the frame."], "answers": [3], "exp": "VLANs create logical broadcast domains that can span multiple switches. Broadcast frames sent in VLAN 20 are only seen by other devices in VLAN 20."}, {"id": 10, "topic": "Security & Cloud", "type": "single", "q": "Which piece of software is responsible for creating and managing virtual machines, including allocating system resources to each virtual machine as needed?", "options": ["supervisor", "hypervisor", "host operating system", "hosted operating system"], "answers": [1], "exp": "A hypervisor (Type 1 or Type 2) creates, runs, and manages virtual machines and allocates compute, memory, and storage resources to them."}, {"id": 11, "topic": "Networking Fundamentals", "type": "single", "q": "How is an Ethernet MAC address constructed?", "options": ["The first 3 bytes represent the network upon which the host resides, and the last 3 bytes uniquely identify the host.", "The first 3 bytes represent the vendor OUI, and the last 3 bytes are assigned uniquely by the vendor.", "The first 3 bytes are uniquely assigned by IANA, and the last 3 bytes represent the serial number of the host.", "The first 3 bytes represent the vendor OUI, and the last 3 bytes are assigned randomly by the operating system."], "answers": [1], "exp": "A 48-bit (6-byte) Ethernet MAC address consists of a 3-byte Organizationally Unique Identifier (OUI) assigned to the vendor by IEEE, followed by 3 bytes uniquely assigned by the vendor."}, {"id": 12, "topic": "Cisco Platforms & DevNet", "type": "single", "q": "Which Cisco SDK works with ACI?", "options": ["Cobra", "IMC", "UCS", "Instant Connect"], "answers": [0], "exp": "Cisco ACI Cobra SDK is the Python SDK for programming the Cisco Application Centric Infrastructure (ACI) APIC."}, {"id": 13, "topic": "Cisco Platforms & DevNet", "type": "single", "q": "What platforms are provided by DevNet for community members to share solutions, tool kits, and other resources with each other?", "options": ["communities", "forums", "sandboxes", "exchanges"], "answers": [3], "exp": "DevNet Exchanges (Code Exchange, Automation Exchange, Ecosystem Exchange) allow community members to share repositories, automation use cases, solutions, and toolkits."}, {"id": 14, "topic": "APIs & REST", "type": "multi", "q": "Which two data formats can RESTCONF use when requesting data or responding with data? (Choose two.)", "options": ["JSON", "XML", "YAML", "YANG", "HTML"], "answers": [0, 1], "exp": "RESTCONF requests and responses support both JSON and XML structured data formats (modeled with YANG)."}, {"id": 15, "topic": "Cisco Platforms & DevNet", "type": "single", "q": "Which DevNet resource would a developer use to look for a Python library that supports APIs for a specific Cisco product?", "options": ["DevNet Learning Labs", "DevNet Support", "Code Exchange", "DevNet Sandbox"], "answers": [2], "exp": "DevNet Code Exchange curates GitHub repositories, SDKs, sample code, and Python libraries for Cisco APIs."}, {"id": 16, "topic": "DevOps & Automation", "type": "single", "q": "A component was created with the intent of combining the disciplines and skills of Dev and Ops. This component created a new job role and implemented a best-practices playbook for doing Ops with software methods. Which component matches this description?", "options": ["Agile Infrastructure and Operations", "the SRE approach", "automated infrastructure", "shared Version control"], "answers": [1], "exp": "Google institutionalized the Site Reliability Engineer (SRE) role to fuse Dev and Ops skills, creating a best-practices playbook for running operations using software engineering methods."}, {"id": 17, "topic": "Cisco Platforms & DevNet", "type": "match", "q": "Match the DevNet exchange type with the description.", "pairs": [["Code Exchange", "Uses the GitHub API and human moderators to categorize and display related repositories"], ["Automation Exchange", "A collection of network automation use cases with different solutions and toolkits"], ["Ecosystem Exchange", "Provides solutions across different technologies, industries, and geographies to jump start solution design and development"]], "exp": "Code Exchange indexes GitHub repos; Automation Exchange organizes network automation walkthroughs/toolkits; Ecosystem Exchange showcases partner solutions across industries."}, {"id": 18, "topic": "DevOps & Automation", "type": "single", "q": "Refer to the exhibit. A user is working on Ansible on the local NMS to manage remote network devices. Which file is the user creating?", "code": "# Enter the devices for Ansible playbooks\nMain-RT ansible_user=classuser ansible_password=class123! ansible_host=172.20.20.250", "options": ["service", "playbook", "variable", "hosts"], "answers": [3], "exp": "Ansible uses an inventory file (commonly named hosts) containing device aliases and connection variables such as ansible_user, ansible_password, and ansible_host."}, {"id": 19, "topic": "Cisco Platforms & DevNet", "type": "single", "q": "Which DevNet resource would a developer use in order to test custom code in a production-like environment?", "options": ["DevNet Support", "DevNet Learning Labs", "Code Exchange", "DevNet Sandbox"], "answers": [3], "exp": "DevNet Sandbox provides realistic Cisco hardware and software test beds so developers can test code without impacting production networks."}, {"id": 20, "topic": "Security & Cloud", "type": "single", "q": "In which situation would a company implement a reverse proxy as a security solution?", "options": ["when the company has a database and needs to point to a DNS server that uses different IP addresses for development resources", "when the company wants all responses to clients to look like they came from the same server instead of individual ones", "when a hash is created based on the IP address of the request to a particular protected server", "when responses from servers need to be sent over different paths to ensure quality response time to the client devices making the requests"], "answers": [1], "exp": "While a forward proxy makes requests from multiple clients appear to come from one client, a reverse proxy sits in front of backend servers so all responses appear to come from a single server."}, {"id": 21, "topic": "SDLC & Methodologies", "type": "single", "q": "A software development company specializes in being able to use whatever software development method their customer wants to use. One customer company wants to use the Agile method. What is a characteristic of this method?", "options": ["a software development process where the highest priority is to satisfy the customer through early and continuous delivery of valuable software", "a process that eliminates anything that does not add value to the project including meetings and documentation", "a software development process that has the results of one phase feed into the next phase", "a more traditional software development process as they have used this process in past projects"], "answers": [0], "exp": "Agile prioritizes satisfying the customer through early and continuous delivery of valuable software. (Case 2 variant in the exam: 'a software development process that prioritizes responding to change over following a plan'.)"}, {"id": 22, "topic": "DevOps & Automation", "type": "single", "q": "A network engineer is creating a Docker container using the docker build command. If the engineer does not specify a tag, which tag will be used by default?", "options": ["tag", "latest", "(a blank space)", "default"], "answers": [1], "exp": "In Docker image naming (repository/image:tag), if no tag is specified, Docker defaults to 'latest'."}, {"id": 23, "topic": "DevOps & Automation", "type": "single", "q": "Which component in the pyATS ecology handles bundling and running jobs?", "options": ["AEtest", "Clover", "Genie", "EasyPy"], "answers": [3], "exp": "EasyPy is the pyATS runtime environment/launcher that handles bundling and executing test scripts as jobs and generating reports."}, {"id": 24, "topic": "Cisco Platforms & DevNet", "type": "multi", "q": "Which three avenues are available within DevNet for developers who need help with specific developer scenario questions concerning Cisco products? (Choose three.)", "options": ["logging a ticket", "posting to the DevNet zone", "posting to a news group", "posting to a community forum", "posting to a Webex Teams space", "posting on the Cisco Learning Network"], "answers": [0, 3, 4], "exp": "DevNet Support offers help through logging a support ticket (1-on-1 developer support), posting to a community forum, and posting to a Webex Teams space."}, {"id": 25, "topic": "Cisco Platforms & DevNet", "type": "single", "q": "A student who is interested in network programmability approaches an instructor for advice on learning more about the subject. The student is a kinesthetic learner who learns by doing. Which DevNet resource should the instructor consider telling the student about?", "options": ["DevNet Create", "DevNet Learning Labs", "DevNet Express", "DevNet Zone"], "answers": [1], "exp": "DevNet Learning Labs provide self-paced, hands-on tutorials where learners actively write code and interact with APIs."}, {"id": 26, "topic": "DevOps & Automation", "type": "single", "q": "What is the default shell commonly used on macOS and Linux?", "options": ["tcsh", "csh", "Bourne", "Bash"], "answers": [3], "exp": "In the DevNet Associate v1.0 curriculum, Bash (Bourne Again Shell) is taught as the standard default shell commonly used across Linux and macOS."}, {"id": 27, "topic": "DevOps & Automation", "type": "single", "q": "What is immutable infrastructure in DevOps?", "options": ["infrastructure that is deployed with all component versions locked except for the ability to perform manual configuration changes", "infrastructure that is only deployed and maintained in containers", "infrastructure that is entirely maintained and deployed in code and never subjected to manual changes", "virtualized infrastructure that is deployed as golden images"], "answers": [2], "exp": "Immutable infrastructure is never modified manually in place; instead, it is entirely defined, maintained, and redeployed via code."}, {"id": 28, "topic": "DevOps & Automation", "type": "single", "q": "What is the most common cause of IT outages?", "options": ["an engineer misconfiguring a device or network with manual changes", "an experienced engineer using an open source product", "an experienced engineer implementing a configuration using automation", "a threat actor targeting the enterprise equipment"], "answers": [0], "exp": "Human error during manual configuration changes is the single most common cause of IT and network outages."}, {"id": 29, "topic": "Python & Data Formats", "type": "single", "q": "Which string of characters is used to identify the beginning of a new separate document when multiple documents are in a single YAML file?", "options": ["three slashes \"///\"", "three dots \"...\"", "three pound signs \"###\"", "three dashes \"---\""], "answers": [3], "exp": "YAML documents begin with three dashes (---) on their own line and optionally end with three dots (...)."}, {"id": 30, "topic": "Python & Data Formats", "type": "single", "q": "What is the difference between functions and methods in the Python programming structure?", "options": ["Functions can use global variables whereas methods can only use local variables.", "Functions are called by a referencing object whereas methods are called by the names.", "Functions can pass arguments whereas methods can pass only predefined keywords.", "Functions are standalone code blocks whereas methods are code blocks associated with an object."], "answers": [3], "exp": "Functions are standalone reusable blocks of code, whereas methods are functions defined inside a class and associated with an object."}, {"id": 31, "topic": "DevOps & Automation", "type": "single", "q": "Which command is used to create a new Git repository?", "options": ["git init", "git add", "git commit", "git clone"], "answers": [0], "exp": "git init initializes a new local Git repository in the current directory."}, {"id": 32, "topic": "SDLC & Methodologies", "type": "single", "q": "Which stakeholder determines the useful value of software product features in the Lean process?", "options": ["the customer", "the Scrum master", "the reviewer", "the programmer"], "answers": [0], "exp": "In Lean software development, value is defined strictly from the perspective of the customer."}, {"id": 33, "topic": "SDLC & Methodologies", "type": "match", "q": "Match the SDLC phase with its description. (Not all options are used.)", "pairs": [["requirements & analysis", "The product owner and qualified team members gather the requirements for the software to be built"], ["implementation", "Code is developed according to low level and high level design documents"], ["deployment", "Software is installed into the production environment"]], "exp": "Unused distractor: 'code is installed into a testing environment to look for bugs' corresponds to the Testing phase."}, {"id": 34, "topic": "SDLC & Methodologies", "type": "single", "q": "What is a principle of the Lean software development model?", "options": ["adding additional product features that the customer did not ask for so that the customer is getting more than expected", "assigning resources to multiple projects so that effort can be divided on more than one task at a time", "making decisions as late as possible in the process so that more facts and details are available", "ordering workers to do tasks they may not want to do to ensure they get done"], "answers": [2], "exp": "Lean's 7 principles include 'Decide as late as possible' so irreversible decisions are based on facts rather than speculation, along with eliminating waste and empowering the team."}, {"id": 35, "topic": "Python & Data Formats", "type": "single", "q": "What character is used to separate the key and value pairs in YAML?", "options": ["colon :", "semi colon ;", "underscore _", "forward slash /"], "answers": [0], "exp": "YAML uses a colon followed by a space (key: value) to separate keys and values."}, {"id": 36, "topic": "DevOps & Automation", "type": "single", "q": "Which git command is used to compare changes between files?", "options": ["git diff", "git merge", "git checkout", "git status"], "answers": [0], "exp": "git diff displays line-by-line differences between files, commits, or the working tree and staging area."}, {"id": 37, "topic": "Python & Data Formats", "type": "match", "q": "Refer to the exhibit. Match the missing components of the Python script for authenticating to the Cisco Network Services Orchestrator and obtaining a list of network devices using the username of \"superadmin\" and password of \"soverysecure!\". (Not all options are used.)", "code": "import requests\n\nusername = '_Component1_'\npassword = '_Component2_'\n\nurl = \"https://devasc-nso-1.cisco.com/restconf/data/tailf-ncs:devices/_Component3_\"\n\nheaders = {\n    'Content-Type': \"application/yang-data+json\"\n}\n\nresponse = requests._Component4_(url,\n    auth=(_Component5_, _Component6_),\n    headers=headers,\n    verify=False)\n\nprint(response.text)", "pairs": [["Component 1", "superadmin"], ["Component 2", "soverysecure!"], ["Component 3", "list"], ["Component 4", "get"], ["Component 5", "username"], ["Component 6", "password"]], "exp": "The script authenticates with HTTP Basic Auth (username, password) and sends a RESTCONF GET request to .../tailf-ncs:devices/list."}, {"id": 38, "topic": "Cisco Platforms & DevNet", "type": "single", "q": "What is an example of a use supported by Cisco UCS Director and UCS Manager?", "options": ["bare metal server provisioning and monitoring of virtual environments", "call center and call management over IP networks", "underlying central system workflow management and migration", "telemetry data collection and analysis"], "answers": [0], "exp": "Cisco UCS Manager and UCS Director automate bare-metal server provisioning, converged infrastructure management, and virtual environment monitoring."}, {"id": 39, "topic": "Cisco Platforms & DevNet", "type": "single", "q": "How can a Webex Teams administrator retrieve additional details about a user through an API call?", "options": ["by using the value of the organization name in the API call", "by using the value of a Webex Teams registered email address in the API call", "by using the value of the person id key in the API call", "by using the value of orgId in the API call"], "answers": [2], "exp": "To fetch specific user details via the Webex People API (GET /v1/people/{personId}), you pass the user's unique person id value."}, {"id": 40, "topic": "Python & Data Formats", "type": "single", "q": "Which library is the most commonly used Python library for connecting NETCONF clients with a NETCONF server?", "options": ["posix", "pyclient", "ncclient", "pypi"], "answers": [2], "exp": "ncclient is the standard Python library for NETCONF client-side scripting and automation."}, {"id": 41, "topic": "Python & Data Formats", "type": "match", "q": "Refer to the exhibit. Match the missing components of the Python script for authenticating to the Cisco DNA Center and obtaining an authentication token using the username of \"adminuser\" and password of \"Sup3rC1$c0\". (Not all options are used.)", "code": "import requests, json, sys\n\ndnacip = \"cisco44-dnacenter-31.cisco.com\"\nusername = \"adminuser\"\npassword = \"Sup3rC1$c0\"\n\ndef get_X_auth_token(_Component1_, username, password):\n    post_uri = \"https://\"+dnacip+\"/dna/system/api/v1/auth/token\"\n    print(\"\\nAuthenticate: POST %s\" % (post_uri))\n    try:\n        r = requests.post(post_uri, _Component2_=(username, password), verify=False)\n        return r.json()[\"Token\"]\n    except:\n        print(\"Status: %s\" % r.status_code)\n        print(\"Response: %s\" % r.text)\n        sys.exit()\n\ntoken = get_X_auth_token(dnacip, username, _Component3_)\nprint(\"returned Authentication Token: \", (token))", "pairs": [["Component 1", "dnacip"], ["Component 2", "auth"], ["Component 3", "password"]], "exp": "The function takes (dnacip, username, password), uses auth=(username, password) in requests.post(), and is called with (dnacip, username, password)."}, {"id": 42, "topic": "Python & Data Formats", "type": "match", "q": "Refer to the exhibit. Match the missing components to the Python script for authenticating to the Cisco DNA Center and obtaining a token using the username of \"secureuser\" and password of \"C1$c0\". (Not all options are used.)", "code": "import requests, json, sys\n\ndnacip = \"net12-dnacenter-1.cisco.com\"\nusername = \"secureuser\"\npassword = \"_Component1_\"\n\ndef get_X_auth_token(dnacip, username, password):\n    post_uri = \"https://\"+dnacip+\"/dna/system/api/v1/auth/token\"\n    print(\"\\nAuthenticate: POST %s\" % (post_uri))\n    try:\n        r = requests.post(post_uri, auth=(username, _Component2_), verify=False)\n        return r.json()[\"Token\"]\n    except:\n        print(\"Status: %s\" % r.status_code)\n        print(\"Response: %s\" % r.text)\n        sys.exit()\n\ntoken = get_X_auth__Component3_(dnacip, username, password)\nprint(\"returned Authentication Token: \", (token))", "pairs": [["Component 1", "C1$c0"], ["Component 2", "password"], ["Component 3", "token"]], "exp": "Component 1 sets the password string 'C1$c0', Component 2 passes the password variable into auth=(), and Component 3 completes the function name get_X_auth_token."}, {"id": 43, "topic": "Python & Data Formats", "type": "match", "q": "Refer to the exhibit. Match the missing components of the Python script for deleting previous demo rooms, creating a new demo room, enrolling Allan and Jane, and posting a message. (Not all options are used.)", "code": "from webexteamssdk import WebexTeamsAPI\napi = WebexTeamsAPI()\n\nall_rooms = api.rooms.list()\ndemo_rooms = [room for room in all_rooms if 'oldtest Demo' in room.title]\nfor room in demo_rooms:\n    api.rooms._Component1_(room.id)\n\ndemo_room = api.rooms._Component2_('newtest Demo')\nemail_addresses = [\"Jane@test.com\", \"Allan@test.com\"]\nfor email in email_addresses:\n    api._Component3_.create(demo_room.id, personEmail=email)\n\napi.messages.create(demo_room.id, _Component4_=\"Welcome to the room!\",\n    files=[\"https://www.webex.com/.../teams_icon.png\"])", "pairs": [["Component 1", "delete"], ["Component 2", "create"], ["Component 3", "memberships"], ["Component 4", "text"]], "exp": "webexteamssdk uses api.rooms.delete(), api.rooms.create(), api.memberships.create(), and api.messages.create(..., text=...)."}, {"id": 44, "topic": "Cisco Platforms & DevNet", "type": "multi", "q": "Which two APIs allow for Cisco Meraki device provisioning and real-time notifications? (Choose two.)", "options": ["Webhook API", "Investigation API", "Dashboard API", "Enforcement API", "Reporting API"], "answers": [0, 2], "exp": "The Meraki Dashboard API is a RESTful service for device provisioning, management, and monitoring. The Webhook API provides real-time HTTP POST notifications for network alerts and events."}, {"id": 45, "topic": "Networking Fundamentals", "type": "single", "q": "A packet is received by a server. The packet has a destination port number of 443. What protocol or service is requested?", "options": ["HTTP", "NTP", "DHCP", "HTTPS"], "answers": [3], "exp": "TCP port 443 is the standard well-known port for HTTPS (HTTP over TLS/SSL)."}, {"id": 46, "topic": "Networking Fundamentals", "type": "single", "q": "When thinking about the functional planes of a network, what is unique about the data plane?", "options": ["It includes protocols used to remotely access network devices.", "It includes the SSH protocol.", "It manipulates data and outputs it in the XML format.", "It is responsible for the switching of packets in hardware."], "answers": [3], "exp": "The data plane (forwarding plane) forwards user traffic through a router or switch in hardware using forwarding tables built by the control plane. (Other exam variants: 'It forwards data through a network infrastructure device' / 'It forwards data through a network device such as a router or a switch'.)"}, {"id": 47, "topic": "DevOps & Automation", "type": "single", "q": "Which Docker component defines the steps needed to create an image that can be deployed in a variety of environments?", "options": ["UnionFS", "Dockerfile", "cross-site script", "namespaces"], "answers": [1], "exp": "A Dockerfile is a text script containing sequential instructions (FROM, RUN, COPY, CMD, etc.) used by 'docker build' to create a Docker image."}, {"id": 48, "topic": "Security & Cloud", "type": "multi", "q": "Which three statements describe characteristics of a virtual machine? (Choose three.)", "options": ["It is created and deployed using the Docker format.", "It includes a guest operating system.", "It runs on top of a hypervisor.", "It shares the operating system of the host computer.", "It is completely self-contained with its own emulated storage, memory, and network interfaces.", "It requires Windows as the host operating system."], "answers": [1, 2, 4], "exp": "Unlike containers (which share the host OS kernel), a virtual machine runs on top of a hypervisor, includes its own full guest OS, and is self-contained with emulated storage, memory, and NICs."}, {"id": 49, "topic": "DevOps & Automation", "type": "match", "q": "Match the use cases of a load balancer to the description. (Not all options are used.)", "pairs": [["canary", "Diverts a small amount of traffic to a new production environment that is changed"], ["blue-green", "Sends traffic to a new environment, but keeps the old environment ready in case of issues"], ["round robin", "Sends requests to the next server on the list"]], "exp": "Canary tests changes on a small percentage of traffic; blue-green switches between two parallel environments for quick rollback; round robin cycles sequentially across servers."}, {"id": 50, "topic": "DevOps & Automation", "type": "multi", "q": "What are two characteristics of the staging environment of the four-tier deployment environment structure? (Choose two.)", "options": ["It is the point where code has been tested multiple times and is error free.", "It is structured as close as possible to the actual production environment.", "It is where the code undergoes final acceptance testing in a realistic environment.", "It is where end users will interact with the code.", "It often includes automated testing tools such as Jenkins, CircleCI, or Travis CI."], "answers": [1, 2], "exp": "In the 4-tier model (Dev → Test → Staging → Production), Staging mirrors production as closely as possible for final acceptance testing before go-live."}, {"id": 51, "topic": "DevOps & Automation", "type": "single", "q": "Refer to the exhibit (Jenkins job menu: Back to Dashboard, Status, Changes, Workspace, Build Now, Configure, Ask for renaming, Ask for deletion). A network engineer has created a Jenkins pipeline. Which menu option would the engineer use to run the pipeline?", "options": ["Configure", "Changes", "Build Now", "Workspace"], "answers": [2], "exp": "Clicking 'Build Now' in the Jenkins job sidebar manually triggers and executes the pipeline."}, {"id": 52, "topic": "DevOps & Automation", "type": "single", "q": "A network engineer is configuring a Jenkins job with the following pipeline script. What is the purpose of the preparation stage?", "code": "node {\n  stage('Preparation') {\n    catchError(buildResult: 'SUCCESS') {\n      sh 'docker stop samplerunning'\n      sh 'docker rm samplerunning'\n    }\n  }\n  stage('Build') {\n    build 'BuildAppJob'\n  }\n  stage('Results') {\n    build 'TestAppJob'\n  }\n}", "options": ["It makes sure that any previous instances of a particular Docker container are stopped and removed.", "It catches and removes any errors.", "It runs the SUCCESS Docker container.", "It places a log of any errors in the SUCCESS file."], "answers": [0], "exp": "The Preparation stage stops and removes any existing 'samplerunning' Docker container (ignoring errors if none exists via catchError) so the new build starts cleanly."}, {"id": 53, "topic": "Security & Cloud", "type": "single", "q": "Which technique is used to make the output of password hashing nondeterministic?", "options": ["password length and complexity", "multifactor authentication", "password salting", "password strength validation tools"], "answers": [2], "exp": "Password salting appends unique random data (a salt) to each password before hashing, ensuring identical passwords produce different hashes and defeating rainbow table attacks."}, {"id": 54, "topic": "DevOps & Automation", "type": "single", "q": "What does self-service refer to in the context of enterprise IT?", "options": ["imaging frequently used server configurations for rapid deployment", "distributing and implementing broad access to public cloud infrastructure-as-a-service services", "mainstreamed processes that promote a lower IT headcount by implementing automation", "automated tools and methods that deliver preconfigured developer platforms on demand"], "answers": [3], "exp": "Self-service IT empowers developers and users to provision preconfigured environments, platforms, and resources on demand through automated portals/workflows."}, {"id": 55, "topic": "DevOps & Automation", "type": "single", "q": "Which statement describes the term orchestration in IT automation?", "options": ["Orchestration is aimed at managing workload lifecycles and reacting dynamically to changing conditions in order to optimize processes.", "Orchestration is the process of preparing a server through the installation of libraries or daemons.", "Orchestration is the building, arranging, integration, and preparation of multi-component applications across multiple nodes.", "Orchestration is the obtaining and provisioning of compute, storage, and network infrastructure."], "answers": [0], "exp": "Orchestration manages workload lifecycles and reacts dynamically to changing conditions (such as autoscaling or self-healing) and coordinates automated workflows."}, {"id": 56, "topic": "DevOps & Automation", "type": "single", "q": "What is an example of a read-only automation solution?", "options": ["streamlining the management of L3 firewall rules in Cisco Meraki networks", "gathering SD-WAN inventory data using Python and recording the values in a database", "simplifying the automation of network device authentication, configuration, and consistency", "gathering the current list of ACL entries on an IOS XE router and enforcing consistency"], "answers": [1], "exp": "Gathering SD-WAN inventory data and storing it in a database only reads state from the network without modifying device configurations."}, {"id": 57, "topic": "Security & Cloud", "type": "single", "q": "A student sets up a CSR1000v VM in VirtualBox and opens https://192.168.56.101 in Firefox. A security message \"Warning: Potential Security Risk Ahead\" appears. What is the security issue that results in this message?", "options": ["The SSL/TLS certificate uses a public key size of less than 1024 bits.", "The SSL/TLS certificate is self-signed by the router.", "The CA for the SSL/TLS certificate cannot be reached.", "The traffic to the VM is not encrypted."], "answers": [1], "exp": "By default, network devices like the CSR1000v generate a self-signed SSL/TLS certificate, which browsers do not trust because it is not signed by a trusted Certificate Authority (CA)."}, {"id": 58, "topic": "APIs & REST", "type": "single", "q": "How do APIs affect traditional IT tasks?", "options": ["They are used to replace network infrastructure and implement network virtualization.", "They are used to eliminate repetitive manual tasks and replace them with automation.", "They are used to increase computer processing speed and lower power consumption.", "They are used to increase hardware speed and lower power consumption."], "answers": [1], "exp": "APIs expose programmatic interfaces to systems and devices, enabling teams to replace repetitive manual CLI/GUI work with reliable automation."}, {"id": 59, "topic": "Networking Fundamentals", "type": "single", "q": "Refer to the exhibit (PC1 192.168.10.2 → R1 → Web server 192.168.20.2, DNS server 192.168.20.3). PC1 needs to resolve the host name of the web server into an IP address by using DNS. What destination IP address and destination port number will PC1 assign to the DNS query packet?", "options": ["192.168.20.2 port 80", "192.168.20.3 port 53", "192.168.20.3 port 80", "192.168.10.1 port 53"], "answers": [1], "exp": "PC1 sends the DNS query directly to the DNS server's IP address (192.168.20.3) on well-known DNS port 53."}, {"id": 60, "topic": "Networking Fundamentals", "type": "multi", "q": "Which two statements are true about NTP servers in an enterprise network? (Choose two.)", "options": ["There can only be one NTP server on an enterprise network.", "All NTP servers synchronize directly to a stratum 1 time source.", "NTP servers at stratum 1 are directly connected to an authoritative time source.", "NTP servers ensure an accurate time stamp on logging and debugging information.", "NTP servers control the mean time between failures (MTBF) for key network devices."], "answers": [2, 3], "exp": "NTP uses a hierarchical stratum system where stratum 1 servers connect directly to authoritative (stratum 0) clocks. Synchronized time ensures accurate timestamps on logs and debugging data."}, {"id": 61, "topic": "Networking Fundamentals", "type": "match", "q": "Match the steps with the actions involved when an internal host (192.168.10.10) sends a packet to an external server (209.165.200.254) across router R1 running dynamic NAT.", "pairs": [["Step 1", "The host sends packets that request a connection to the server at the address 209.165.200.254."], ["Step 2", "R1 checks the NAT configuration to determine if this packet should be translated."], ["Step 3", "If there is no translation entry for this IP address, R1 determines that the source address 192.168.10.10 must be translated."], ["Step 4", "R1 selects an available global address from the dynamic address pool."], ["Step 5", "R1 replaces the address 192.168.10.10 with a translated inside global address."]], "exp": "Dynamic NAT translates the inside local source IP to an available inside global IP from the pool on outbound packets, and reverses it on returning reply packets."}, {"id": 62, "topic": "Networking Fundamentals", "type": "single", "q": "A network administrator can successfully ping www.cisco.com, but cannot ping the company web server located at an ISP in another city. Which tool or command would help identify the specific router where the packet was lost or delayed?", "options": ["traceroute", "ipconfig", "telnet", "netstat"], "answers": [0], "exp": "traceroute (tracert on Windows) reveals each Layer 3 hop along the path to the destination and the round-trip time to each router, pinpointing where packets are dropped or delayed."}, {"id": 63, "topic": "APIs & REST", "type": "multi", "q": "Which two HTTP functions correspond to the UPDATE function in CRUD? (Choose two.)", "options": ["POST", "DELETE", "PATCH", "PUT", "GET"], "answers": [2, 3], "exp": "CRUD to HTTP mapping: CREATE → POST, READ → GET, UPDATE → PUT (full replacement) / PATCH (partial update), DELETE → DELETE."}, {"id": 64, "topic": "APIs & REST", "type": "match", "q": "Match the term to the REST API request: http://example.com/update/person?id=42&email=person%40example.com", "pairs": [["scheme", "http"], ["authority", "example.com"], ["path", "update/person"], ["query", "id=42&email=person%40example.com"]], "exp": "URI syntax: scheme://authority/path?query#fragment."}, {"id": 65, "topic": "APIs & REST", "type": "single", "q": "Which HTTP status code category is used in the response to indicate that a REST API request contains an error on the client side?", "options": ["1xx", "2xx", "3xx", "4xx", "5xx"], "answers": [3], "exp": "1xx = Informational, 2xx = Success, 3xx = Redirection, 4xx = Client Error (bad syntax, unauthorized, not found), 5xx = Server Error."}, {"id": 66, "topic": "APIs & REST", "type": "single", "q": "Refer to the exhibit. A network administrator is using a Python script to test a REST API request. The traceback message indicates an error. What is the error?", "code": "import requests\nurl = \"https://sandboxdnac123.cisco.com/dna/intent/api/v1/network-device\"\nresp = requests.get(url)\n\nTraceback message:\nrequests.exceptions.SSLError:\nHTTPSConnectionPool(host='sandboxdnac123.cisco.com', port=443):\nMax retries exceeded with url: /dna/intent/api/v1/network-device", "options": ["The protocol is wrong.", "The resource path is wrong.", "The SSL certificate is invalid.", "The destination web host address is invalid."], "answers": [2], "exp": "requests.exceptions.SSLError indicates that SSL/TLS certificate verification failed (e.g., self-signed or invalid certificate)."}, {"id": 67, "topic": "APIs & REST", "type": "multi", "q": "What are two requirements for an application to communicate with a webhook provider? (Choose two.)", "options": ["The application must support JSON.", "The application must always be running.", "The application must register a URL with the webhook provider.", "The host where the application is running must have an SSH client installed.", "The host where the application is running must have an SSH server running."], "answers": [1, 2], "exp": "To receive webhook HTTP POST callbacks, the listener application must be continuously running and must register its callback URL/URI with the webhook provider."}, {"id": 68, "topic": "APIs & REST", "type": "single", "q": "A student is learning network automation by using a REST API. The student sends a request to a network device and receives a response with the status code of 202. What does this status code mean?", "options": ["The request was understood but has been rejected by the server.", "The request was successful and typically includes a payload.", "The request has been accepted for processing, but the processing has not been completed.", "Because of a server error, the request cannot be fulfilled."], "answers": [2], "exp": "HTTP 202 Accepted means the request has been accepted for asynchronous processing, but processing is not yet complete."}, {"id": 69, "topic": "Security & Cloud", "type": "multi", "q": "What are two characteristics of stateless applications? (Choose two.)", "options": ["They must run on container orchestrators like Kubernetes.", "They can be freely scaled across available capacity without disrupting ongoing customer connections.", "They can be scaled only by redeploying them and destroying the data that users or operators previously needed.", "They maintain the user state within the local user machine so that automation can work non-destructively.", "They can store a user state in an accessible database separate from application servers and other components."], "answers": [1, 4], "exp": "Stateless apps do not store session state on the application server itself; any state is stored in an external database/cache, allowing app instances to scale freely without disrupting users."}, {"id": 70, "topic": "DevOps & Automation", "type": "single", "q": "What is a characteristic of the continuous integration component of the CI/CD philosophy for software development?", "options": ["Code changes are continually merged with the main branch of the application, so change sets are small.", "Code changes are tested and integrated with the main branch then tested again before they are deployed into production.", "Code is constantly deployed into production where users serve as the final testers.", "Application development is performed in short sprints so that enough code is always in a deployable state."], "answers": [0], "exp": "Continuous Integration (CI) encourages developers to merge small code changes into the main branch frequently, triggering automated builds and tests to catch integration issues early."}, {"id": 71, "topic": "SDLC & Methodologies", "type": "single", "q": "A software development company specializes in being able to use whatever software development method their customer wants to use. One customer company wants to use the Waterfall method. What is a characteristic of this method?", "options": ["a process that amplifies learning as well as delivers as quickly as possible", "a software development process where the highest priority is to satisfy the customer through early and continuous delivery of valuable software", "a software development process where a particular phase depends on the results of the previous phase", "a process that eliminates anything that does not add value to the project including meetings and documentation"], "answers": [2], "exp": "Waterfall is sequential and flows in one direction: each phase depends on the completed output of the previous phase. (Other exam variants: 'A software development process that can only go forward' / 'has the results of one phase feed into the next phase'.)"}, {"id": 72, "topic": "SDLC & Methodologies", "type": "single", "q": "In which SDLC phase is the software product installed into the production environment to decide if it is ready for release?", "options": ["implementation", "deployment", "design", "testing"], "answers": [1], "exp": "During the deployment phase, tested software is installed into the production environment and evaluated for final release to end users."}, {"id": 73, "topic": "Python & Data Formats", "type": "single", "q": "Which convention is used in Python to indicate that methods and variables in a class are private and not to be used outside of the class?", "options": ["by using a single preceding underscore (_) for a method or variable", "by using the command class private classname(): to start the class definition", "by using two preceding hyphens (--) for a method or variable", "by declaring a private method or variable in the beginning of the class definition"], "answers": [0], "exp": "Python uses a single leading underscore (_variable or _method) as the convention to indicate internal/private class members."}, {"id": 74, "topic": "Networking Fundamentals", "type": "single", "q": "A packet is received by a server. The packet has a destination port number of 80. What protocol or service is requested?", "options": ["DHCP", "Telnet over SSH", "HTTP", "RESTCONF"], "answers": [2], "exp": "TCP port 80 is the standard well-known port for unencrypted HTTP."}, {"id": 75, "topic": "Cisco Platforms & DevNet", "type": "multi", "q": "A network administrator is developing an application to control a Webex device through xAPI. Which three protocols can be used to access xAPI? (Choose three.)", "options": ["Telnet", "HTTP", "XML", "RS-232", "FTP", "JSON"], "answers": [0, 1, 3], "exp": "Cisco Webex RoomOS xAPI can be accessed via Telnet/SSH, HTTP/HTTPS, or an RS-232 serial connection."}, {"id": 76, "topic": "Cisco Platforms & DevNet", "type": "single", "q": "Which type of request is used to send a message to a Webex Teams space using Python and the Messages API?", "options": ["PUT", "POST", "GET", "PATCH"], "answers": [1], "exp": "Creating/sending a new message in Webex Teams uses an HTTP POST request to https://webexapis.com/v1/messages."}, {"id": 77, "topic": "Networking Fundamentals", "type": "single", "q": "A network administrator is assigned 172.16.0.0/24 and submits this subnet design:\n172.16.0.0/26\n172.16.0.64/27\n172.16.0.96/26\n172.16.0.128/27\nWhat should be the response from the senior network engineer regarding this design?", "options": ["This design is flawed because the 172.16.0.128/27 network number is invalid.", "This design will work for the branch office.", "This design is flawed because no design could have two networks that use a /26 mask and are not consecutive blocks of addresses.", "This design is flawed because the 172.16.0.96/26 network is not a valid block of addresses.", "This design is flawed because the 172.16.0.96/26 network overlaps with other addresses."], "answers": [3], "exp": "A /26 subnet increments in blocks of 64 (.0, .64, .128, .192). Therefore, 172.16.0.96/26 is not a valid /26 network address (96 is a host address inside 172.16.0.64/26)."}, {"id": 78, "topic": "Security & Cloud", "type": "single", "q": "Which statement describes a stateful firewall?", "options": ["It can filter packets based on information at Layers 3, 4, 5 and 7 of the OSI reference model.", "It can determine if the connection is in the initiation, data transfer, or termination phase.", "It can only filter packets based on limited Layer 3 and 4 information.", "It can expand the number of IP addresses available and can hide network addressing design."], "answers": [1], "exp": "A stateful firewall tracks the state of active network connections (initiation, data transfer, termination) in a state table to allow legitimate return traffic."}, {"id": 79, "topic": "SDLC & Methodologies", "type": "single", "q": "A software development company specializes in being able to use whatever software development method their customer wants to use. One customer company wants to use the Lean method. What is a characteristic of this method?", "options": ["a process that eliminates inefficient ways of working like expecting coders to multitask", "a software development process that focuses on frequent delivery of working software as well as collaboration between developers and business employees", "a software development process that has the results of one phase feed into the next phase", "a software development process that can only go forward"], "answers": [0], "exp": "Lean focuses on eliminating waste (including multitasking/context switching). (Case 2 variant: 'a process that amplifies learning as well as delivers as quickly as possible'. Case 3 variant: 'a process that was developed for manufacturing, but adapted to other industries'.)"}, {"id": 80, "topic": "Python & Data Formats", "type": "match", "q": "Refer to the exhibit. Match the Python coding information in the authentication request to the location in the script. (Not all options are used.)", "code": "import requests\nurl = \"http://myservice/api/v1/resources/house/rooms/id/code_A\"\nresp = requests.get(code_B, code_C, verify = False)\nprint(resp.status_code)\nprint(resp.text)", "pairs": [["code_A", "1001001027331"], ["code_B", "url"], ["code_C", "auth=(\"person1\", \"super2\")"]], "exp": "code_A is the resource ID at the end of the URL, code_B is the url variable passed to requests.get(), and code_C provides the auth tuple."}, {"id": 81, "topic": "APIs & REST", "type": "single", "q": "A student is learning REST API application. The student constructs a URI to query the MapQuest API for a route from New York, NY to Boston, MA. What is the valid URI format?", "options": ["https://www.mapquestapi.com/directions/v2/route?key=key&from=New+York,NY&to=Boston,MA", "https://www.mapquestapi.com/directions/v2/route?key==key&from==New+York,NY&to==Boston,MA", "https://www.mapquestapi.com/directions/v2/route?key:key&from:New+York,NY&to:Boston,MA", "https://www.mapquestapi.com/directions/v2/route?key= key&from= New+York,NY&to= Boston,MA"], "answers": [0], "exp": "URL query parameters use single '=' signs with no spaces around them and are separated by '&' (e.g., ?key=value&from=...&to=...)."}, {"id": 82, "topic": "APIs & REST", "type": "match", "q": "Refer to the exhibit. A student constructs a URI to query the MapQuest API for a route from New Orleans, LA to New York, NY. Match the components to the MapQuest URL. (Not all options are used.)", "code": "https://www.mapquestapi.com/component1?component2&component3&component4", "pairs": [["component1", "directions/v2/route"], ["component2", "key=get_your_api_key"], ["component3", "from=New+Orleans%2C+LA"], ["component4", "to=New+York%2C+NY"]], "exp": "MapQuest Directions API uses path 'directions/v2/route' and query parameters 'key=', 'from=', and 'to='."}, {"id": 83, "topic": "Python & Data Formats", "type": "match", "q": "Refer to the exhibit. Match the Python code components to their function in the APIC-EM script. (Not all options are used.)", "code": "post_url = 'https://sandboxapicem.cisco.com/api/v1/host'\nticket = get_ticket()\nheaders = {'content-type': 'application/json', 'X-Auth-Token': ticket}\ntry:\n    resp = requests.get(post_url, headers=headers, params=\"\", verify=False)\n    response_json = resp.json()\n    print('Status of /host request: ' + str(resp.status_code))\nexcept:\n    print('Something is wrong with GET /host request!')\n    sys.exit()", "pairs": [["sys.exit()", "stops the program execution"], ["str(resp.status_code)", "converts data format"], ["api/v1/host", "identifies API to be called"], ["verify = False", "disables SSL handshake"], ["'content-type': 'application/json'", "identifies request data format"], ["'X-Auth-Token': ticket", "defines API authentication"]], "exp": "Each snippet handles a distinct part of the REST request lifecycle: endpoint path, headers (content type and token auth), SSL verification bypass, type casting, and exiting on error."}, {"id": 84, "topic": "Networking Fundamentals", "type": "single", "q": "A packet is received by a server. The packet has a destination port number of 123. What protocol or service is requested?", "options": ["DNS", "SSH", "NTP", "RESTCONF"], "answers": [2], "exp": "UDP port 123 is the well-known port for Network Time Protocol (NTP)."}, {"id": 85, "topic": "Security & Cloud", "type": "single", "q": "Which scenario exhibits the \"social proof\" principle of human influence?", "options": ["A user receives a phone call from someone claiming to be from the IT department who needs to verify user credentials.", "A user visits a web site offering a free gift if the user provides contact information.", "A user opens an email advertising a free trial on a website that is only available for a few hours.", "A user completes a survey requesting personal information after seeing co-workers completing the survey."], "answers": [3], "exp": "Social proof (consensus) occurs when people follow the actions of others (such as co-workers) assuming that behavior is safe or appropriate."}, {"id": 86, "topic": "Security & Cloud", "type": "single", "q": "Which SQL injection defense method should be used only as a last resort?", "options": ["escaping all user-supplied input", "using a database firewall", "implementing whitelist input validation", "using parameterized queries"], "answers": [0], "exp": "OWASP recommends parameterized queries (prepared statements) first, followed by stored procedures and allow-list input validation; escaping all user-supplied input is error-prone and should only be used as a last resort."}, {"id": 87, "topic": "Cisco Platforms & DevNet", "type": "single", "q": "Which type of ISE node provides network access, posturing, guest access, client provisioning, and profiling services?", "options": ["monitoring", "administration", "pxGrid", "policy service"], "answers": [3], "exp": "The Cisco ISE Policy Service Node (PSN) handles session services including network access, posture, guest access, client provisioning, and profiling."}, {"id": 88, "topic": "DevOps & Automation", "type": "single", "q": "Which communication protocol does Ansible use to connect to remote devices?", "options": ["Telnet over VPN", "HTTPS", "Secure FTP", "SSH"], "answers": [3], "exp": "Ansible is agentless and connects to remote Linux hosts and network devices primarily over SSH (native OpenSSH by default)."}, {"id": 89, "topic": "Networking Fundamentals", "type": "match", "q": "Refer to the exhibit (Web Server — SW1 — R2 — Internet — Client). Router R2 is configured with static NAT. Place in order the steps that occur when the client accesses the web server through the router. (Not all options are used.)", "pairs": [["Step 1", "The client uses the inside global address of the web server as the destination address to send a packet to the web server."], ["Step 2", "R2 receives the packet on its outside interface, then checks and locates the destination address in its NAT table."], ["Step 3", "R2 replaces the inside global address with the inside local address of the web server and forwards the packet to the web server."], ["Step 4", "The web server uses the outside global address of the client as the destination address when responding."], ["Step 5", "R2 receives the packet from the web server. R2 checks the NAT table, then translates the source address of the web server into an inside global address and forwards the packet."]], "exp": "Unused distractor: 'The web server responds to the client using its outside global address as the source address' (the server uses its own inside local address as source)."}, {"id": 90, "topic": "Cisco Platforms & DevNet", "type": "single", "q": "Refer to the exhibit. What is the function of the identified missing information (?) in regards to the parameter and method contained in the request?", "code": "import requests\naccess_token = 'your_token_here'\nurl = 'https://webexapis.com/v1/rooms'\nheaders = {\n    'Authorization': 'Bearer {}'.format(access_token),\n    'Content-Type': 'application/json'\n}\nparams = {'title': ?}\nres = requests.post(url, headers=headers, json=params)\nprint(res.json())", "options": ["A Webex Teams space will be identified by using a specified title, and additional details will be retrieved.", "It provides the name for a Webex Teams space to be deleted.", "A Webex Teams space will be identified and a message will be posted with the title specified.", "It provides the name for a new Webex Teams space."], "answers": [3], "exp": "Sending an HTTP POST to /v1/rooms with a JSON body containing 'title' creates a new Webex Teams room/space with that name."}, {"id": 91, "topic": "APIs & REST", "type": "single", "q": "What is an architectural constraint to which a true RESTful API web service must adhere?", "options": ["It must support XML-RPC and JSON-RPC.", "It allows resource caching.", "It should be behind a firewall.", "It operates as a cloud service."], "answers": [1], "exp": "The 6 REST architectural constraints are: Client-Server, Stateless, Cacheable (allows resource caching), Uniform Interface, Layered System, and Code on Demand (optional). (Case 2 variant answer: 'It operates in a stateless way'.)"}, {"id": 92, "topic": "Networking Fundamentals", "type": "single", "q": "A packet is received by a server. The packet has a destination port number of 53. What protocol or service is requested?", "options": ["DNS", "NetBIOS (NetBT)", "POP3", "IMAP"], "answers": [0], "exp": "Port 53 (UDP for standard queries, TCP for zone transfers/large responses) is the well-known port for DNS."}, {"id": 93, "topic": "Networking Fundamentals", "type": "single", "q": "Which statement accurately describes dynamic NAT?", "options": ["It always maps a private IP address to a public IP address.", "It provides an automated mapping of inside local to inside global IP addresses.", "It provides a mapping of internal host names to IP addresses.", "It dynamically provides IP addressing to internal hosts."], "answers": [1], "exp": "Dynamic NAT automatically maps inside local IP addresses to inside global IP addresses from a configured pool on a first-come, first-served basis."}, {"id": 94, "topic": "APIs & REST", "type": "single", "q": "A packet is received by a server. The packet has a destination port number of 830. What protocol or service is requested?", "options": ["NTP", "DHCP", "NETCONF", "HTTPS"], "answers": [2], "exp": "By default, NETCONF runs over SSH on TCP port 830."}, {"id": 95, "topic": "Cisco Platforms & DevNet", "type": "single", "q": "Which programming language is supported by the Webex xAPI to develop macros for on-device customization?", "options": ["Java", "Python", "JavaScript", "C++"], "answers": [2], "exp": "Cisco Webex RoomOS devices run on-device xAPI macros written in JavaScript."}, {"id": 96, "topic": "Cisco Platforms & DevNet", "type": "single", "q": "Which Cisco management system is designed as the solution for Software-Defined Networking and runs on Nexus 9000 hardware?", "options": ["Application Centric Infrastructure platform (ACI)", "IOS XE", "Nexus Operating System (NX-OS)", "DNA Center"], "answers": [0], "exp": "Cisco Application Centric Infrastructure (ACI) is Cisco's data center SDN solution running on Nexus 9000 series switches managed by APIC."}, {"id": 97, "topic": "Python & Data Formats", "type": "single", "q": "A developer issues a Linux command: python3 -m venv devenv. What is the developer trying to achieve?", "options": ["to install the devnet tool sets in the Python 3 virtual environment named venv", "to create a Python 3 virtual environment named devenv", "to activate the Python 3 virtual environment named devenv", "to enter the Python 3 virtual environment named venv using the devnet tool sets"], "answers": [1], "exp": "python3 -m venv <name> invokes Python's built-in venv module to create a new isolated virtual environment directory named 'devenv'."}, {"id": 98, "topic": "Python & Data Formats", "type": "match", "q": "Refer to the exhibit. Match the missing components of the Python script for the APIC-EM REST API request for the user \"secureuser\". (Not all options are used.)", "code": "import requests, json\nCONTROLLER_IP = \"devnetapi.cisco.com/sandbox/apic_em\"\n\ndef getServiceTicket():\n    ticket = None\n    payload = {\"username\": \"_Component1_\", \"password\": \"Cisco123!\"}\n    url = \"https://\" + CONTROLLER_IP + \"/api/v1/ticket\"\n    header = {\"content-type\": \"application/json\"}\n    response = _Component2_.post(url, data=json.dumps(payload),\n                                 headers=_Component3_, verify=False)\n    ...", "pairs": [["Component 1", "secureuser"], ["Component 2", "requests"], ["Component 3", "header"]], "exp": "Component 1 fills in the username 'secureuser', Component 2 calls the requests module, and Component 3 passes the 'header' dict variable."}, {"id": 99, "topic": "Networking Fundamentals", "type": "single", "q": "Two network engineers are discussing the methods used to forward frames through a switch. What is an important concept related to the cut-through method of switching?", "options": ["The fragment-free switching offers the lowest level of latency.", "Fast-forward switching can be viewed as a compromise between store-and-forward switching and fragment-free switching.", "Fragment-free switching is the typical cut-through method of switching.", "Packets can be relayed with errors when fast-forward switching is used."], "answers": [3], "exp": "Fast-forward switching (the typical cut-through method) forwards frames immediately after reading the destination MAC, giving the lowest latency but potentially relaying frames with errors because no FCS check is performed."}, {"id": 100, "topic": "Networking Fundamentals", "type": "single", "q": "When thinking about the functional planes of a network, what is unique about the control plane?", "options": ["It forwards data through a network device.", "It manipulates data and outputs it in the XML format.", "It includes the SNMP protocol.", "It includes network traffic being processed by EIGRP or OSPF."], "answers": [3], "exp": "The control plane runs in software and processes protocols needed to maintain network topology and routing (OSPF, EIGRP, BGP, STP). (Other exam variants: 'It includes applications and protocols used between network devices such as routers' / 'It processes network traffic that is paramount to maintaining the functionality of the network infrastructure'.)"}, {"id": 101, "topic": "Networking Fundamentals", "type": "multi", "q": "Refer to the exhibit. If PC1 is communicating with a web server on the Internet, which two TCP/IP layers are responsible for encapsulating the message that requests data from that particular server and assigning a source port number? (Choose two.)", "options": ["session", "network", "transport", "physical", "application"], "answers": [2, 4], "exp": "The Application layer creates the HTTP request message for the web server, and the Transport layer encapsulates it into a TCP segment and assigns the source and destination port numbers."}, {"id": 102, "topic": "Cisco Platforms & DevNet", "type": "single", "q": "A network security administrator is evaluating products that automate threat containment through APIs when a threat is detected. Which Cisco product with the desired capability provides a rule-based engine for enabling policy-based network access to users and devices?", "options": ["Identity Services Engine", "Umbrella", "Threat Grid", "Advanced Malware Protection"], "answers": [0], "exp": "Cisco Identity Services Engine (ISE) provides a rule-based engine for policy-based network access control and supports APIs to automate threat containment (e.g., quarantining compromised hosts)."}, {"id": 103, "topic": "Networking Fundamentals", "type": "match", "q": "Match the purpose with its DHCP message type. (Not all options are used.)", "pairs": [["DHCPDISCOVER", "A message that is used to locate any available DHCP server on a network"], ["DHCPOFFER", "A message that is used to suggest a lease to a client"], ["DHCPREQUEST", "A message that is used to identify the explicit server and lease offer to accept"], ["DHCPACK", "A message used by a server to finalize a successful lease with a client"], ["DHCPNAK", "A message used by a server to decline/reject a client's lease request (not used if only positive lease descriptions are listed)"]], "exp": "Remember DORA: Discover (locate server) → Offer (suggest lease) → Request (accept specific offer) → Acknowledge (finalize lease). Note: The source PDF had a typo swapping Discover/Request and mislabeling DHCPNAK — the pairs above show the true, exam-accurate DHCP protocol definitions."}, {"id": 104, "topic": "Python & Data Formats", "type": "match", "q": "Refer to the exhibit. Match the missing components to the Meraki API script to retrieve organizations, networks, and devices. (Not all options are used.)", "code": "import _Component1_\nimport json\nmeraki_api_key = \"ac70ec3c4fcd356f60609227a4133c6092b34c1c\"\nurl = \"https://api.meraki.com/api/v0/organizations\"\nheaders = {\"X-Cisco-Meraki-API-Key\": _Component2_}\norgs = requests.get(url, headers=headers).json()\nfor org in orgs:\n    print(org['id'])\n_Component3_ = \"https://api.meraki.com/api/v0/organizations/\"+org['id']+\"/networks\"\nnetworks = requests.get(url, headers=headers).json()\nfor _Component4_ in networks:\n    print(network['id'])\nurl = \"https://api.meraki.com/api/v0/networks/\"+network['id']+\"/devices\"\ndevices = requests.get(url, headers=headers).json()\nfor _Component5_ in devices:\n    print(device['serial'])", "pairs": [["Component 1", "requests"], ["Component 2", "meraki_api_key"], ["Component 3", "url"], ["Component 4", "network"], ["Component 5", "device"]], "exp": "The script imports requests, passes meraki_api_key in the header, updates url for networks, and iterates with loop variables 'network' and 'device'."}, {"id": 105, "topic": "APIs & REST", "type": "match", "q": "Refer to the exhibit. A student constructs a URI to query the MapQuest API for a route from New Orleans, LA to New York, NY. Match the components to the MapQuest URI. (Not all options are used.)", "code": "https://www.mapquestapi.com/component1?component2&component3&component4", "pairs": [["component1", "directions/v2/route"], ["component2", "key=get_your_api_key"], ["component3", "from=New+Orleans%2C+LA"], ["component4", "to=New+York%2C+NY"]], "exp": "MapQuest Directions API endpoint is directions/v2/route with query parameters key, from, and to (URL-encoded with + for spaces and %2C for commas)."}, {"id": 106, "topic": "Networking Fundamentals", "type": "single", "q": "When thinking about the functional planes of a network, what is unique about the management plane?", "options": ["It forwards data based on STP settings.", "It is responsible for the switching of packets in hardware.", "It includes protocols used to monitor network devices.", "It includes applications and protocols used between network devices such as routers."], "answers": [2], "exp": "The management plane handles traffic destined for the network device itself for administration and monitoring, such as SSH, SNMP, Syslog, NETCONF, and RESTCONF."}, {"id": 107, "topic": "APIs & REST", "type": "multi", "q": "Which two data formats can RESTCONF use when requesting data or responding with data? (Choose two.)", "options": ["XML", "YANG", "JSON", "YAML", "HTML"], "answers": [0, 2], "exp": "RESTCONF uses YANG data models and encodes request/response payloads in either XML or JSON."}];
+const Q_INTERVENTION = [
+// ---------- TERMS ----------
+["T","What is Intervention Image?","","An open-source PHP library for reading, editing, and encoding images",["A built-in Laravel validation rule for image uploads","A JavaScript library for cropping images in the browser","A cloud service that hosts and serves images through a CDN"],"Intervention Image is a framework-agnostic PHP package for image manipulation. Laravel apps usually add it through the `intervention/image-laravel` integration package."],
+["T","In Intervention Image, what is a “driver”?","","The PHP image extension (GD or Imagick) that does the actual pixel processing",["The database connection where images are stored","The Laravel queue worker that processes uploads","The HTTP client used to download remote images"],"Intervention is an API layer on top of an image extension. You choose a driver (GD or Imagick) and Intervention translates your method calls into that extension's functions."],
+["T","What is GD?","","An image-processing extension that ships with most PHP installations",["A background daemon that renders graphics on a separate server","A Laravel package for building image galleries","A JavaScript canvas library"],"GD is the most widely available PHP image extension, which makes it the usual default driver for Intervention Image."],
+["T","What is Imagick?","","A PHP extension that wraps the ImageMagick library",["Laravel's built-in image facade","A browser plug-in for previewing images","A file-upload middleware"],"Imagick exposes ImageMagick to PHP. It supports more formats and often gives better quality than GD, but it must be installed separately."],
+["T","What does “aspect ratio” mean?","","The proportional relationship between an image's width and height",["The file size of an image compared to its dimensions","The number of colors an image contains","The ratio of compressed size to original size"],"A 1600×900 image has a 16:9 aspect ratio. Keeping it when resizing prevents stretching or squashing."],
+["T","What is a thumbnail?","","A small, reduced-size version of an image used for previews",["The first frame of a video file","An image's embedded copyright notice","A low-quality placeholder that is never shown to users"],"Thumbnails load quickly in lists and galleries. Intervention is often used to generate them on upload."],
+["T","What is EXIF data?","","Metadata stored in a photo, such as camera model, date taken, and orientation",["A compression format for photos","A Laravel table that stores image paths","An error log produced when an image fails to decode"],"Cameras and phones write EXIF data into JPEGs. The orientation tag is why some photos appear rotated unless you auto-orient them."],
+["T","What is a MIME type (media type)?","","A label such as `image/jpeg` that identifies a file's format",["The maximum allowed size of an upload","A PHP class that represents an image","The color profile of an image"],"Servers and browsers use the MIME type to decide how to handle a file. Laravel's `mimes` and `mimetypes` validation rules check it."],
+["T","In image editing, what is the “canvas”?","","The pixel area (width × height) that the image occupies",["The HTML `<canvas>` element only","A layer that stores EXIF data","The folder where processed images are saved"],"Changing the canvas size (for example with `resizeCanvas()`) adds or removes space around the content without scaling the content itself."],
+["T","What does “encoding” an image mean in Intervention Image?","","Converting the in-memory image into a file format such as JPEG, PNG, or WebP",["Encrypting the image so only logged-in users can view it","Reading an image file from disk","Adding a watermark to the image"],"Methods like `toJpeg()` and `toWebp()` encode the image and return an EncodedImage containing the binary file data."],
+["T","What does “decoding” an image mean?","","Turning input (a path, binary data, or an upload) into an image object you can edit",["Removing the watermark from an image","Converting an image to Base64 text","Compressing an image before saving"],"When you call `read()`, Intervention decodes the input into an image object that methods like `scale()` can work on."],
+["T","What is lossy compression?","","Compression that discards some image data to make the file smaller",["Compression that keeps every pixel exactly","Compression that only works on PNG files","A method that increases image resolution"],"JPEG and lossy WebP drop detail the eye is unlikely to notice. Lower quality values throw away more."],
+["T","What is lossless compression?","","Compression that shrinks the file without losing any pixel data",["Compression that removes metadata and colors","Compression that always produces smaller files than JPEG","A setting that disables compression"],"PNG is lossless: decoding it returns exactly the original pixels."],
+["T","What does the “quality” value control when encoding a JPEG or WebP?","","The trade-off between file size and visual fidelity (higher = better looking, larger file)",["The image's width and height","How many colors the image may use","The DPI written into the file"],"Quality usually ranges from 0 to 100. Around 70–85 is a common balance for web images."],
+["T","What is “upsizing” (upscaling)?","","Enlarging an image beyond its original pixel dimensions",["Uploading an image to a larger server","Increasing the JPEG quality value","Converting a PNG to a JPEG"],"Upscaling cannot invent detail, so the result looks blurry or pixelated. Methods like `scaleDown()` avoid it."],
+["T","What is a watermark?","","A logo or text overlaid on an image to mark ownership or source",["A hidden checksum that validates the file","A blur effect applied to the edges","Metadata recording who uploaded the image"],"In Intervention v3 you place a watermark image with `place()`, often semi-transparent and anchored to a corner."],
+["T","What is cropping?","","Cutting out a rectangular region of an image and discarding the rest",["Shrinking the whole image proportionally","Changing an image's file format","Removing EXIF data"],"Unlike resizing, cropping does not scale pixels. It just keeps the selected area."],
+["T","What is WebP?","","A modern image format that supports lossy and lossless compression plus transparency",["A Laravel package for web images","A PHP function that downloads images","An HTML attribute for responsive images"],"WebP files are usually much smaller than equivalent JPEGs or PNGs, which makes them popular for web delivery."],
+["T","What is an alpha channel?","","The part of an image that stores transparency for each pixel",["The first frame of an animated GIF","The brightest color in an image","A color profile used for printing"],"PNG, WebP, and GIF can store transparency. JPEG has no alpha channel, so transparent areas get filled with a solid color."],
+["T","What is a data URI?","","A string like `data:image/png;base64,...` that embeds file data directly in HTML or CSS",["A URL that points to a database record","A route that returns image metadata","A link to an image on a CDN"],"In v3, an EncodedImage can be turned into a data URI with `toDataUri()`, useful for inline previews."],
+["T","In Laravel, what is a facade (like `Image`)?","","A static-looking interface to an object resolved from the service container",["A Blade component that displays an image","A database view","A middleware that validates uploads"],"Facades let you write `Image::read(...)` while Laravel resolves the configured image manager behind the scenes."],
+["T","What does a greyscale image contain?","","Only shades of gray, with no color information",["Only black and white pixels with nothing in between","Colors stored in the CMYK color space","Transparent pixels only"],"Greyscale keeps brightness but removes hue and saturation. Intervention's `greyscale()` converts an image this way."],
+["T","What is the “storage link” in Laravel?","","A symbolic link from `public/storage` to `storage/app/public` so stored files are web-accessible",["A database relation between images and users","A signed URL for private files","A CDN configuration file"],"Run `php artisan storage:link` once. After that, files saved to the `public` disk can be reached at `/storage/...`."],
+["T","What is `UploadedFile` in Laravel?","","The class representing a file submitted through an HTTP request",["Intervention's class for edited images","A migration that creates an uploads table","A Blade directive for file inputs"],"`$request->file('photo')` returns an `UploadedFile`. Intervention v3 can read it directly because it extends `SplFileInfo`."],
+["T","What is `ImageManager` in Intervention Image v3?","","The main entry class that holds the driver and reads or creates image objects",["A Laravel model that stores image records","A middleware that resizes images automatically","A config file for image paths"],"You build it with a driver (`new ImageManager(new Driver())`), then call `read()` or `create()` on it."],
+["T","What is an `EncodedImage` in v3?","","The result of encoding: an object holding the file's binary data and its media type",["An image that has been encrypted","An image stored in the database","A Base64 string only"],"Calling `toJpeg()` returns an EncodedImage. You can save it, cast it to a string, or turn it into a data URI."],
+["T","What is method chaining?","","Calling several methods in one expression because each returns the object, e.g. `$img->scale(300)->greyscale()`",["Running methods on a background queue","Linking two images together side by side","Listing methods inside a config array"],"Intervention's modifiers return the image instance, so edits can be chained into a readable pipeline."],
+["T","In `place()`, what are the “offset” values?","","Distances in pixels that shift the placed element away from its anchor position",["The opacity of the watermark","The rotation angle of the watermark","The JPEG quality of the result"],"`place('logo.png', 'bottom-right', 10, 10)` puts the logo 10px in from the bottom-right corner."],
 
-let mode = 'review'; // 'review' | 'quiz' | 'flash'
-let showAllAnswers = false;
-let currentOrder = QUESTIONS.map((_, i) => i);
-let flashIndex = 0;
+// ---------- FILL IN THE BLANK ----------
+["S","Install the core Intervention Image package with Composer.","composer require intervention/____","image",["intervention-image","images","picture"],"The core package is `intervention/image`. The Laravel integration is a separate package, `intervention/image-laravel`."],
+["S","Install the official Laravel integration for Intervention Image v3.","composer require intervention/____","image-laravel",["laravel-image","image-bridge","image-facade"],"`intervention/image-laravel` provides the service provider, the `Image` facade, and a publishable `config/image.php`."],
+["S","Import the main manager class.","use Intervention\\Image\\____;\n\n$manager = new ImageManager(new Driver());","ImageManager",["Image","Manager","ImageFactory"],"`Intervention\\Image\\ImageManager` is the v3 entry point for reading and creating images."],
+["S","Import the GD driver.","use Intervention\\Image\\Drivers\\____\\Driver;","Gd",["GD2","Native","Php"],"v3 drivers live under `Intervention\\Image\\Drivers\\Gd\\Driver` and `Intervention\\Image\\Drivers\\Imagick\\Driver`."],
+["S","Create a GD-based manager with the static shortcut.","$manager = ImageManager::____();","gd",["make","useGd","driver"],"`ImageManager::gd()` and `ImageManager::imagick()` are v3 shortcuts that build a manager with that driver."],
+["S","Read an image from a file path (v3).","$image = $manager->____('images/photo.jpg');","read",["make","open","load"],"v3 uses `read()`. `make()` was the v2 method name."],
+["S","Create a blank 640×480 image (v3).","$image = $manager->____(640, 480);","create",["canvas","blank","make"],"`create()` returns an empty image of the given size. In v2 this was `Image::canvas()`."],
+["S","Resize to fit 300×200 while keeping the aspect ratio.","$image->____(300, 200);","scale",["resize","stretch","crop"],"`scale()` keeps proportions. `resize()` forces exact dimensions and can distort the image."],
+["S","Scale proportionally using only a height of 300px.","$image->scale(____: 300);","height",["h","y","size"],"PHP 8 named arguments let you pass just one dimension: `scale(height: 300)` or `scale(width: 300)`."],
+["S","Resize and crop so the result exactly fills 300×300 (great for avatars).","$image->____(300, 300);","cover",["fit","contain","fill"],"`cover()` scales then crops to fill the box. It replaces v2's `fit()`."],
+["S","Shrink to a max width of 800px, but never enlarge smaller images.","$image->____(width: 800);","scaleDown",["scale","resize","shrink"],"`scaleDown()` only reduces size, which prevents blurry upscaled results."],
+["S","Fit the whole image inside 800×800 without upscaling, filling leftover space with white.","$image->____(800, 800, 'ffffff');","pad",["cover","crop","resize"],"`pad()` keeps the entire image visible and fills the remaining area with the background color. (`contain()` does the same but may upscale.)"],
+["S","Change the canvas size without scaling the content.","$image->____(1000, 1000, 'ff0000', 'center');","resizeCanvas",["resize","pad","canvas"],"`resizeCanvas()` adds or trims space around the content, filling new space with the given color."],
+["S","Save the image to disk.","$image->____('images/output.jpg');","save",["store","write","put"],"`save()` writes the file. The format is chosen from the file extension."],
+["S","Save with a specific JPEG quality.","$image->save('images/output.jpg', ____: 80);","quality",["level","compression","q"],"Named argument `quality` is passed to the encoder that `save()` picks from the extension."],
+["S","Encode the image as JPEG with quality 75.","$encoded = $image->____(75);","toJpeg",["encode","jpeg","asJpg"],"`toJpeg()`, `toPng()`, `toWebp()`, `toGif()` and others return an EncodedImage."],
+["S","Get the raw binary data from an EncodedImage.","$binary = $encoded->____();","toString",["getContents","raw","stream"],"`toString()` returns the encoded bytes. Casting with `(string) $encoded` does the same."],
+["S","Turn an EncodedImage into a data URI for an `<img>` src.","$src = $encoded->____();","toDataUri",["toBase64Url","dataUrl","uri"],"`toDataUri()` returns `data:image/...;base64,...`, which can be used directly in HTML."],
+["S","Encode based on a file extension.","$encoded = $image->____('webp', quality: 70);","encodeByExtension",["encodeAs","toFormat","convert"],"`encodeByExtension()` picks the matching encoder. There's also `encodeByMediaType('image/webp')`."],
+["S","Convert the image to greyscale.","$image->____();","greyscale",["blackWhite","mono","desaturateAll"],"`greyscale()` removes color while keeping brightness."],
+["S","Apply a blur with strength 15.","$image->____(15);","blur",["soften","smooth","gaussian"],"`blur()` takes an amount, typically 0–100. Higher values blur more."],
+["S","Increase brightness by 35.","$image->____(35);","brightness",["light","exposure","lighten"],"`brightness()` takes a level from -100 to 100. Negative values darken."],
+["S","Auto-rotate a phone photo using its EXIF orientation.","$image->____();","orient",["autoRotate","fixExif","straighten"],"`orient()` reads the EXIF orientation tag and rotates the pixels to match. The `autoOrientation` config option does this automatically on read."],
+["S","Add a watermark image in v3.","$image->____('images/logo.png', 'bottom-right', 10, 10);","place",["insert","overlay","stamp"],"v3 uses `place()`. In v2 the same job was done by `insert()`."],
+["S","Anchor the watermark to the bottom-right corner.","$image->place('logo.png', '____', 10, 10);","bottom-right",["lower-right corner","BR","corner:bottom-right"],"Positions are strings like `top-left`, `top`, `center`, `bottom-right`."],
+["S","Type-hint the font callback when adding text (v3).","use Intervention\\Image\\Typography\\FontFactory;\n\n$image->text('Hello', 120, 100, function (____ $font) {\n    $font->size(42);\n});","FontFactory",["Font","TextStyle","Typography"],"In v3 the text callback receives a `FontFactory` used to set filename, size, color, and alignment."],
+["S","Set the font size inside the text callback.","$font->____(42);","size",["fontSize","pt","scale"],"`size()` sets the font size. With GD you need a TTF `filename()` for custom sizes to apply."],
+["S","Use a custom TrueType font file.","$font->____(public_path('fonts/Roboto.ttf'));","filename",["family","path","load"],"`filename()` points to a .ttf/.otf file. Without one, GD falls back to a small built-in bitmap font."],
+["S","Get the image width in pixels.","$w = $image->____();","width",["getWidth","x","sizeX"],"`width()` and `height()` return pixel dimensions. `size()` returns both as a Size object."],
+["S","Read the color of the pixel at (10, 10).","$color = $image->____(10, 10);","pickColor",["getPixel","colorAt","sample"],"`pickColor()` returns a Color object you can convert with methods like `toHex()`."],
+["S","Draw a filled rectangle starting at (10, 10).","$image->____(10, 10, function ($rectangle) {\n    $rectangle->size(180, 125);\n    $rectangle->background('orange');\n});","drawRectangle",["rectangle","addBox","fillRect"],"v3 drawing methods are named `drawRectangle()`, `drawEllipse()`, `drawCircle()`, `drawLine()`, and `drawPolygon()`."],
+["S","Import the Laravel facade (intervention/image-laravel).","use Intervention\\Image\\Laravel\\Facades\\____;","Image",["Intervention","ImageFacade","Manager"],"The full class is `Intervention\\Image\\Laravel\\Facades\\Image`."],
+["S","Read an uploaded file through the facade.","$image = Image::____($request->file('photo'));","read",["make","upload","fromRequest"],"`read()` accepts an `UploadedFile` directly, as well as paths, binary data, and data URIs."],
+["S","Publish the Intervention config file.","php artisan vendor:publish --provider=\"Intervention\\Image\\Laravel\\____\"","ServiceProvider",["ImageServiceProvider","Provider","ConfigProvider"],"This creates `config/image.php`, where you choose the driver and options. (v2 used `Intervention\\Image\\ImageServiceProvider`.)"],
+["S","Store encoded image data on the public disk.","Storage::disk('public')->____('photos/a.jpg', (string) $image->toJpeg(80));","put",["save","store","upload"],"`put()` writes contents to a path on the disk. Casting the EncodedImage to string gives the bytes."],
+["S","Validate that the upload is an image of at most 2 MB.","'photo' => 'required|____|max:2048',","image",["picture","file:image","is_image"],"The `image` rule accepts common image types (jpg, png, gif, bmp, webp). `max:2048` is in kilobytes."],
+["S","A form that uploads files needs this attribute value.","<form method=\"POST\" action=\"/photos\" enctype=\"____\">","multipart/form-data",["application/json","text/plain","image/*"],"Without `multipart/form-data`, the browser sends only the file name, not the file itself."],
+["S","Make files on the public disk reachable from the browser.","php artisan ____","storage:link",["storage:public","link:storage","public:link"],"This creates the `public/storage` symlink pointing to `storage/app/public`."],
+["S","Intervention v2: open an image with the facade.","$img = Image::____('photo.jpg');","make",["read","open","load"],"v2 used `Image::make()`. v3 renamed it to `read()`."],
+["S","Intervention v2: resize to 300px wide and keep proportions.","$img->resize(300, null, function ($constraint) {\n    $constraint->____();\n});","aspectRatio",["keepRatio","proportional","scale"],"In v2 you passed a constraint callback. v3 replaces this pattern with `scale()`."],
 
-// Persistent state
-const STORAGE_KEY = 'devnet_v1_reviewer_state_v1';
-let state = {
-  bookmarks: {},
-  revealed: {},
-  quizSelected: {},   // id -> array of chosen indices
-  quizChecked: {},    // id -> true/false
-  quizCorrect: {}     // id -> true/false
-};
+// ---------- CONCEPTS ----------
+["C","What is the key difference between `resize(300, 200)` and `scale(300, 200)` in v3?","","`resize()` forces the exact size and may distort; `scale()` keeps the aspect ratio",["`resize()` keeps the aspect ratio; `scale()` distorts","They are aliases and behave the same","`scale()` crops the image; `resize()` pads it"],"Use `scale()` for proportional resizing and `resize()` only when exact dimensions matter more than proportions."],
+["C","What does `cover(300, 300)` do to a 1200×800 photo?","","Scales it down and crops the overflow so the result is exactly 300×300",["Shrinks it to 300×200 and leaves it at that size","Pads it to 300×300 with a background color","Stretches it to 300×300 without cropping"],"`cover()` fills the target box completely, cropping whatever doesn't fit, which makes it ideal for square avatars."],
+["C","When should you use `pad()` or `contain()` instead of `cover()`?","","When the whole image must stay visible, even if that leaves empty borders",["When you want the image cropped to fill the box","When you need to rotate the image","When converting to WebP"],"`pad()`/`contain()` never cut anything off. They fill leftover space with a background color."],
+["C","Why use `scaleDown()` instead of `scale()` when making web-sized images from uploads?","","It never enlarges small images, so they don't become blurry",["It produces smaller file sizes than any other method","It also converts the image to WebP","It crops the image to a square"],"If a user uploads a 400px image and you target 800px, `scaleDown()` leaves it at 400px instead of upscaling."],
+["C","In v3, which method replaces v2's `Image::make()`?","","`read()`",["`open()`","`load()`","`create()`"],"`read()` decodes existing input. `create()` is for making a new blank image."],
+["C","In v3, which method replaces v2's `fit()`?","","`cover()`",["`contain()`","`scale()`","`crop()`"],"v2's `fit()` resized and cropped to fill. v3 calls that `cover()`."],
+["C","In v3, which method replaces v2's `insert()` for watermarks?","","`place()`",["`overlay()`","`merge()`","`stamp()`"],"`place($element, $position, $offsetX, $offsetY, $opacity)` adds one image on top of another."],
+["C","What is the minimum PHP version for Intervention Image v3?","","PHP 8.1",["PHP 7.2","PHP 7.4","PHP 8.3"],"v3 relies on modern PHP features like named arguments and enums, so it requires PHP 8.1 or later."],
+["C","You save a PNG logo with a transparent background as JPEG. What happens to the transparency?","","It's lost, because JPEG has no alpha channel",["It's kept exactly","JPEG converts it into a separate mask file","The save fails with an exception"],"Use PNG or WebP when you need transparency."],
+["C","What decides the output format when you call `$image->save('uploads/pic.webp')`?","","The file extension in the path",["The format of the original upload","The driver setting in config","It always saves as JPEG"],"`save()` picks the encoder from the extension, so `.webp` saves WebP even if the source was a JPEG."],
+["C","What typically happens if `read()` is given a file that isn't a valid image?","","It throws a decoder exception",["It returns null silently","It creates a blank image instead","It saves an error image to disk"],"Catch `Intervention\\Image\\Exceptions\\DecoderException`, and validate uploads first so this rarely happens."],
+["C","Why cast the EncodedImage to string in `Storage::put($path, (string) $image->toJpeg())`?","","`put()` expects file contents, and casting gives the raw encoded bytes",["It converts the image to Base64","It's required to trigger the resize","It compresses the image further"],"EncodedImage implements `__toString()`, returning the binary data that Storage writes to disk."],
+["C","Why validate uploads (`image`, `mimes`, `max`) before passing them to Intervention?","","To reject non-images and oversized files before spending memory and CPU on them",["Because Intervention can't read files without validation","Validation is what resizes the image","So that the EXIF data gets removed"],"Validation is your first line of defense. Intervention should only process files you've already accepted."],
+["C","In Laravel validation, what unit is `max:2048` in for a file?","","Kilobytes (so about 2 MB)",["Bytes","Megabytes","Pixels"],"For files, `max` and `min` are measured in kilobytes."],
+["C","A user uploads a 6000×4000 photo and processing crashes with a memory error. Why?","","Image editing decodes every pixel into memory, which can exceed PHP's `memory_limit`",["Intervention cannot open JPEGs larger than 5 MB","The storage disk is full","The CSRF token expired"],"Uncompressed, 24 million pixels at 4 bytes each is about 96 MB. Limit dimensions or raise the memory limit."],
+["C","Why process large or many images in a queued job instead of in the controller?","","So the user gets a fast response while heavy processing runs in the background",["Because Intervention only works inside jobs","Queued jobs make images higher quality","Controllers can't access the storage disk"],"Dispatching a job keeps requests snappy and prevents timeouts when generating several sizes."],
+["C","Why do some phone photos appear sideways after upload unless you fix them?","","The camera stores orientation in EXIF instead of rotating the pixels",["The browser rotates JPEGs at random","GD always rotates images by 90°","The upload was corrupted"],"Calling `orient()` (or keeping `autoOrientation` enabled) applies the EXIF rotation to the pixels."],
+["C","Does the `quality` setting affect PNG output the way it does JPEG?","","No, PNG is lossless, so quality doesn't trade away detail the way it does for JPEG",["Yes, lower quality makes PNGs blurry","Yes, PNG quality controls transparency","PNGs can't be saved with Intervention"],"Quality matters for lossy formats like JPEG, WebP, and AVIF."],
+["C","Why is WebP a popular choice for images generated for websites?","","It usually gives smaller files at similar visual quality and supports transparency",["It's the only format browsers can display","It stores images as vector graphics","It doesn't need encoding"],"Smaller images mean faster pages and less bandwidth."],
+["C","Which is generally true when comparing GD and Imagick?","","GD is more widely available; Imagick supports more formats and often gives higher quality",["GD supports more formats than Imagick","Imagick ships with every PHP install","They produce identical output and have identical requirements"],"Pick Imagick when you need its features and can install it. GD is the safe default."],
+["C","In v3, image objects are mutable. What's the consequence when you make several sizes from one original?","","Each modifier changes the same object, so `clone` the original before each variant",["Each modifier automatically returns a fresh copy","You must re-upload the file for each size","Mutable images can't be saved"],"Example: `$thumb = (clone $image)->cover(150, 150);` leaves `$image` untouched for the next size."],
+["C","In `$image->crop(300, 200, 25, 25)`, what do the last two arguments mean?","","The x and y offset where the crop area starts",["The width and height of the result","The rotation angle and quality","The background color and opacity"],"`crop(width, height, offsetX, offsetY)` cuts a 300×200 region starting 25px from the left and top."],
+["C","Where is the origin (0, 0) for coordinates in Intervention Image?","","The top-left corner",["The center of the image","The bottom-left corner","The bottom-right corner"],"X grows to the right and Y grows downward, the standard for raster images."],
+["C","What does the fifth argument in `$image->place('logo.png', 'bottom-right', 10, 10, 50)` control?","","The watermark's opacity (50%)",["The watermark's width in pixels","The rotation angle","The output quality"],"Opacity runs from 0 (invisible) to 100 (fully opaque)."],
+["C","Why shouldn't you save uploads using the client's original filename?","","It can collide with existing files or contain unsafe characters, so generate a unique name instead",["Laravel blocks original filenames by default","Original filenames make images larger","Intervention cannot read files with names"],"Use `$file->hashName()` or a UUID to get unique, safe names."],
+["C","What should you store in the database for an uploaded image?","","The file path (or name) on the storage disk",["The full binary image data in a VARCHAR column","The Intervention image object","Only the image's width"],"Keep files on disk or object storage and store their path, then build URLs with `Storage::url($path)`."],
+["C","When a user replaces their profile photo, what should the update logic also do?","","Delete the old file from storage so orphaned images don't pile up",["Keep both files and rename the old one","Store the old file in the session","Nothing, since Laravel deletes old files automatically"],"Call `Storage::disk('public')->delete($oldPath)` after saving the new one."],
+["C","Does the order of operations matter: watermark first then `scale()`, or `scale()` then watermark?","","Yes. Scale first, then watermark, so the logo keeps its intended size",["No, the result is identical either way","Yes, but only for PNG files","Watermarks must always be applied before reading"],"Scaling after placing the logo shrinks the logo along with the photo."],
+["C","Which inputs can v3's `read()` accept?","","File paths, binary strings, data URIs/Base64, and file objects like `UploadedFile`",["Only absolute file paths","Only URLs","Only Laravel UploadedFile objects"],"v3 detects the input type and picks the right decoder automatically."],
+["C","What do you need to do to return a processed image directly as an HTTP response?","","Send the encoded bytes with the correct `Content-Type` header",["Return the image object and Laravel converts it","Save it to the database first","Wrap it in a Blade view"],"Example: `response((string) $encoded)->header('Content-Type', $encoded->mimetype());`"],
+["C","What does the `autoOrientation` option in `config/image.php` do?","","Automatically applies EXIF orientation when images are read",["Rotates every image by 90°","Detects faces and centers them","Chooses between portrait and landscape crops"],"With it enabled (the default), you usually don't need to call `orient()` yourself."],
+["C","When adding text with the GD driver, why should you set a TTF font with `filename()`?","","Without it, GD uses a small built-in font and custom sizes won't apply",["Text cannot be drawn at all without a font file","It makes the text bold automatically","TTF files make the image smaller"],"A TrueType font gives you proper sizing, angles, and better-looking text."]
+];
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      state = Object.assign(state, parsed);
+const Q_CRUD = [
+// ---------- TERMS ----------
+["T","What does CRUD stand for?","","Create, Read, Update, Delete",["Create, Retrieve, Upload, Deploy","Connect, Request, Update, Disconnect","Copy, Read, Undo, Delete"],"CRUD names the four basic operations on stored data. Most admin panels and forms are built around them."],
+["T","What is Eloquent?","","Laravel's ORM, which maps database tables to PHP model classes",["Laravel's template engine","A JavaScript framework bundled with Laravel","Laravel's command-line tool"],"With Eloquent you write `Post::find(1)` instead of raw SQL."],
+["T","What is a Laravel model?","","A class that represents a database table and its rows",["A Blade file that displays data","A route definition","A migration file"],"A `Post` model maps to the `posts` table by default. Each instance is one row."],
+["T","What is a migration?","","A PHP file that defines database schema changes in code, like version control for your database",["A command that moves your app to a new server","A Blade layout","A backup of your database"],"Migrations let every team member build the same schema with `php artisan migrate`."],
+["T","What is a seeder?","","A class that inserts initial or sample data into the database",["A class that validates form input","A tool that generates migrations","A middleware that checks sessions"],"Run seeders with `php artisan db:seed` to fill tables with starter data."],
+["T","What is a model factory?","","A class that defines how to generate fake model data for testing and seeding",["A class that creates new models via Artisan","A design pattern for controllers","A config file for database connections"],"`Post::factory()->count(50)->create()` uses the factory's definition plus Faker to make 50 rows."],
+["T","What is a controller?","","A class that handles incoming requests and returns responses",["A database table that stores routes","A Blade directive","A JavaScript event handler"],"Controllers group request-handling logic, for example all actions for posts in `PostController`."],
+["T","What is a resource controller?","","A controller with the seven standard CRUD actions: index, create, store, show, edit, update, destroy",["A controller that only serves files","A controller that handles API authentication","A controller generated for each database column"],"Generate one with `php artisan make:controller PostController --resource`."],
+["T","What is route model binding?","","Laravel automatically fetching a model from a route parameter, like `{post}` → `Post $post`",["Linking a route to a migration","Binding a Blade view to a route name","Storing routes in the database"],"If no record matches, Laravel returns a 404 automatically."],
+["T","What is mass assignment?","","Setting many model attributes at once from an array, e.g. `Post::create($data)`",["Updating many database rows in one query","Assigning many routes to one controller","Running all migrations at once"],"Because it is risky with user input, Laravel requires you to whitelist fields with `$fillable` (or use `$guarded`)."],
+["T","What is the `$fillable` property?","","A whitelist of model attributes that may be mass-assigned",["A list of columns that cannot be null","A list of required form fields","A list of attributes hidden from JSON"],"Only attributes listed in `$fillable` are set by `create()` or `update()` with an array."],
+["T","What is the `$guarded` property?","","A blacklist of attributes that may NOT be mass-assigned",["A list of attributes that require login","A list of encrypted columns","A list of indexed columns"],"`protected $guarded = [];` means nothing is guarded, so use it carefully."],
+["T","What is CSRF?","","Cross-Site Request Forgery: tricking a logged-in user's browser into submitting a request",["Cross-Server Resource Fetching","Client-Side Rendering Framework","Cached Session Request Format"],"Laravel blocks it by requiring a token in forms, added with `@csrf`."],
+["T","What is method spoofing in Laravel forms?","","Sending a hidden `_method` field so a POST form is treated as PUT, PATCH, or DELETE",["Faking another user's session","Renaming controller methods","Calling a private method from a route"],"HTML forms only support GET and POST, so `@method('PUT')` adds `<input type=\"hidden\" name=\"_method\" value=\"PUT\">`."],
+["T","What is Blade?","","Laravel's templating engine for building views",["Laravel's ORM","A CSS framework","A testing tool"],"Blade files end in `.blade.php` and support directives like `@foreach`, `@if`, and `{{ }}` output."],
+["T","What is validation?","","Checking that incoming data meets rules before using or saving it",["Encrypting form data","Formatting dates for display","Checking that a route exists"],"Laravel validation rules like `required|max:255` reject bad input and send error messages back."],
+["T","What is a flash message?","","Session data that's available only for the next request, often used for success notices",["A message sent by SMS","A browser alert box","An error logged to a file"],"`redirect()->with('success', 'Saved!')` flashes a message that disappears after one page load."],
+["T","What is pagination?","","Splitting a large result set into pages",["Numbering lines in a Blade file","Sorting records alphabetically","Caching database queries"],"`Post::paginate(10)` returns 10 rows per page plus the info needed for page links."],
+["T","What is a soft delete?","","Marking a record as deleted with a `deleted_at` timestamp instead of removing it",["Deleting a record after a confirmation","Deleting only the record's files","Deleting a record from cache only"],"Soft-deleted rows are hidden from normal queries but can be restored."],
+["T","What is a primary key?","","A column that uniquely identifies each row in a table",["The first column in any table","A password for the database","A column that links to another table"],"Laravel models assume a primary key named `id` by default."],
+["T","What is a foreign key?","","A column that references the primary key of another table",["A key used to encrypt data","A unique column in the same table","A column imported from another database"],"`user_id` in `posts` referencing `users.id` is a foreign key."],
+["T","What is the Query Builder?","","Laravel's fluent interface for building SQL queries, e.g. `DB::table('posts')->where(...)`",["A GUI tool for designing tables","A Blade directive for loops","A package for generating migrations"],"It's lower-level than Eloquent and returns plain objects instead of models."],
+["T","What is Artisan?","","Laravel's command-line interface",["Laravel's ORM","Laravel's template engine","A hosting service"],"Commands like `php artisan make:model` and `php artisan migrate` run through Artisan."],
+["T","What is middleware?","","Code that runs before or after a request reaches a route, like checking authentication",["A layer between the database and the disk","A frontend framework","A type of migration"],"`auth` middleware redirects guests to the login page before they reach protected routes."],
+["T","What is a Form Request?","","A dedicated request class that holds validation and authorization logic",["An HTML form built with Blade","A JavaScript fetch call","A database table for submitted forms"],"`php artisan make:request StorePostRequest` keeps validation out of the controller."],
+["T","What is a named route?","","A route given a name so URLs can be generated with `route('name')`",["A route that includes a user's name","A route defined in `.env`","A route with no parameters"],"If the URL changes later, links using `route('posts.index')` still work."],
+["T","What is the `.env` file?","","A file holding environment-specific settings like database credentials",["The main route file","A Blade layout","A list of installed packages"],"Keep `.env` out of version control because it contains secrets."],
+["T","What is eager loading?","","Loading related models up front with `with()` to avoid extra queries",["Loading a page before the user clicks","Running migrations automatically","Caching the whole database"],"`Post::with('user')->get()` runs 2 queries instead of 1 + N."],
+
+// ---------- FILL IN THE BLANK ----------
+["S","Create a model together with its migration.","php artisan make:____ Post -m","model",["table","migration","eloquent"],"`-m` also creates the migration. `-mcr` would add a resource controller too."],
+["S","Generate a controller with all seven CRUD methods.","php artisan make:controller PostController --____","resource",["crud","all","full"],"`--resource` creates index, create, store, show, edit, update, and destroy."],
+["S","Register all seven CRUD routes at once.","Route::____('posts', PostController::class);","resource",["crud","controller","all"],"`Route::resource()` maps URLs and verbs to the resource controller's methods."],
+["S","Run pending migrations.","php artisan ____","migrate",["db:run","migrate:up","schema"],"`php artisan migrate` executes every migration that hasn't run yet."],
+["S","Type-hint the table parameter inside a migration.","Schema::create('posts', function (____ $table) {\n    $table->id();\n});","Blueprint",["Table","Schema","Builder"],"`Illuminate\\Database\\Schema\\Blueprint` provides column methods like `string()` and `text()`."],
+["S","Add a column for long post content.","$table->string('title');\n$table->____('body');","text",["longString","varchar","paragraph"],"`string()` is a VARCHAR (255 by default). `text()` holds much longer content."],
+["S","Add `created_at` and `updated_at` columns.","$table->____();","timestamps",["dates","created","timeColumns"],"Eloquent fills these automatically when you create or update a model."],
+["S","Add a foreign key to users that deletes posts when the user is deleted.","$table->foreignId('user_id')->____()->cascadeOnDelete();","constrained",["references","foreign","linked"],"`constrained()` guesses the `users` table from the column name `user_id`."],
+["S","Allow mass assignment of title and body.","protected $____ = ['title', 'body'];","fillable",["guarded","allowed","columns"],"Only fields in `$fillable` can be set through `create()` or `update()` arrays."],
+["S","Insert a new post from validated data.","$post = Post::____($validated);","create",["insert","store","new"],"`create()` mass-assigns the array, saves the model, and returns it."],
+["S","Find a post by id or return a 404 automatically.","$post = Post::____($id);","findOrFail",["find","findOr404","getOrFail"],"`findOrFail()` throws `ModelNotFoundException`, which Laravel turns into a 404 page."],
+["S","Update an existing post with validated data.","$post->____($validated);","update",["save","edit","patch"],"`update()` mass-assigns the array and saves in one call."],
+["S","Delete a post.","$post->____();","delete",["remove","destroy","drop"],"`delete()` removes the row, or sets `deleted_at` if the model uses SoftDeletes."],
+["S","Add the CSRF token field inside a Blade form.","<form method=\"POST\" action=\"/posts\">\n    @____\n</form>","csrf",["token","csrf_field","secure"],"`@csrf` outputs a hidden `_token` input that Laravel verifies on POST, PUT, PATCH, and DELETE."],
+["S","Spoof the HTTP method for an edit form.","<form method=\"POST\" action=\"{{ route('posts.update', $post) }}\">\n    @csrf\n    @method('____')\n</form>","PUT",["POST","GET","EDIT"],"Resource routes expect PUT or PATCH for updates."],
+["S","Redirect with a flash message.","return redirect()->route('posts.index')\n    ->____('success', 'Post created!');","with",["flash","message","session"],"`with()` flashes data to the session for the next request."],
+["S","Validate the request inside a controller.","$validated = $request->____([\n    'title' => 'required|max:255',\n]);","validate",["check","rules","verify"],"If validation fails, Laravel redirects back with errors and old input automatically."],
+["S","Refill a form field after a failed validation.","<input name=\"title\" value=\"{{ ____('title') }}\">","old",["input","previous","last"],"`old()` reads the flashed input from the previous request."],
+["S","Show the validation error for a field.","@____('title')\n    <span class=\"text-red-600\">{{ $message }}</span>\n@enderror","error",["errors","invalid","if"],"`@error` checks for that field's error and exposes it as `$message`."],
+["S","Loop through posts in Blade.","@____ ($posts as $post)\n    <li>{{ $post->title }}</li>\n@endforeach","foreach",["for","each","loop"],"Blade's `@foreach` compiles to a PHP `foreach`."],
+["S","Get 10 posts per page, newest first.","$posts = Post::latest()->____(10);","paginate",["take","limit","page"],"`paginate()` reads the `?page=` query string and returns a paginator."],
+["S","Render pagination links in the view.","{{ $posts->____() }}","links",["pages","paginate","nav"],"`links()` outputs the page navigation HTML."],
+["S","Enable soft deletes on the model.","use Illuminate\\Database\\Eloquent\\SoftDeletes;\n\nclass Post extends Model\n{\n    use ____;\n}","SoftDeletes",["Trashable","SoftDelete","Deletes"],"The `SoftDeletes` trait makes `delete()` set `deleted_at` instead of removing the row."],
+["S","Add the `deleted_at` column in the migration.","$table->____();","softDeletes",["deletedAt","trash","softDelete"],"`softDeletes()` adds a nullable `deleted_at` timestamp."],
+["S","Include soft-deleted posts in a query.","Post::____()->get();","withTrashed",["withDeleted","all","includeTrashed"],"`onlyTrashed()` returns only deleted rows; `withTrashed()` returns both."],
+["S","Permanently remove a soft-deletable post.","$post->____();","forceDelete",["destroy","hardDelete","purge"],"`forceDelete()` actually deletes the row even when SoftDeletes is used."],
+["S","Use route model binding in the update method.","public function update(Request $request, ____ $post)\n{\n    // $post is already loaded\n}","Post",["int","Model","string"],"Type-hinting the model with a variable name matching `{post}` triggers automatic binding."],
+["S","Return a view with data.","return ____('posts.index', compact('posts'));","view",["render","blade","template"],"`view('posts.index')` loads `resources/views/posts/index.blade.php`."],
+["S","Search titles containing “laravel”.","Post::where('title', '____', '%laravel%')->get();","like",["contains","=","has"],"`LIKE` with `%` wildcards matches partial text."],
+["S","Create a Form Request class.","php artisan make:____ StorePostRequest","request",["validation","form","rule"],"The class is created in `app/Http/Requests`."],
+["S","Define validation rules in a Form Request.","public function ____(): array\n{\n    return ['title' => 'required|max:255'];\n}","rules",["validate","validation","constraints"],"Laravel calls `rules()` automatically before your controller method runs."],
+["S","Get only the validated fields from a Form Request.","Post::create($request->____());","validated",["all","safe","input"],"`validated()` returns only fields that passed the rules, which keeps extra inputs out."],
+["S","Undo the last batch of migrations.","php artisan migrate:____","rollback",["undo","reset","back"],"`rollback` runs the `down()` method of the latest batch."],
+["S","Drop all tables and re-run every migration.","php artisan migrate:____","fresh",["clean","new","rebuild"],"`migrate:fresh` is handy in development but destroys all data."],
+["S","Create 50 fake posts with a factory.","Post::factory()->____(50)->create();","count",["times","make","repeat"],"`count(50)` tells the factory how many models to create."],
+["S","Define a one-to-many relationship (a post has many comments).","public function comments()\n{\n    return $this->____(Comment::class);\n}","hasMany",["belongsTo","hasOne","many"],"`hasMany` expects a `post_id` column on the comments table."],
+["S","Eager load comments to avoid the N+1 problem.","$posts = Post::____('comments')->get();","with",["load","join","include"],"`with()` loads all related comments in one extra query."],
+["S","Require a unique email in the users table.","'email' => 'required|email|____:users,email',","unique",["distinct","exists","only"],"On update, ignore the current record: `Rule::unique('users')->ignore($user->id)`."],
+["S","Define a section in a child view.","@extends('layouts.app')\n\n@____('content')\n    <h1>Posts</h1>\n@endsection","section",["block","yield","slot"],"The layout prints this section where it calls `@yield('content')`."],
+["S","Print a section's content in the layout.","<main>\n    @____('content')\n</main>","yield",["section","include","show"],"`@yield` outputs whatever a child view puts in that section."],
+["S","Register only some resource routes.","Route::resource('photos', PhotoController::class)->____(['index', 'show']);","only",["just","include","with"],"`only()` limits the routes; `except()` removes specific ones."],
+
+// ---------- CONCEPTS ----------
+["C","Which seven methods does a Laravel resource controller contain?","","index, create, store, show, edit, update, destroy",["list, add, save, view, change, patch, remove","get, post, put, patch, delete, head, options","index, new, insert, read, modify, save, delete"],"Each maps to a standard route, e.g. `store` ↔ `POST /posts`."],
+["C","What's the difference between `create` and `store` in a resource controller?","","`create` shows the form; `store` saves the submitted data",["`create` saves data; `store` shows the form","They do the same thing","`store` is only used for file uploads"],"`GET /posts/create` → create(); `POST /posts` → store()."],
+["C","What's the difference between `edit` and `update`?","","`edit` shows the pre-filled form; `update` saves the changes",["`edit` deletes the old record first","`update` shows the form; `edit` saves it","Both save data"],"`GET /posts/{post}/edit` → edit(); `PUT/PATCH /posts/{post}` → update()."],
+["C","Which HTTP method and URI does `store` use in `Route::resource('posts', ...)`?","","POST /posts",["GET /posts/store","PUT /posts","POST /posts/create"],"Creating a resource means POSTing to the collection URL."],
+["C","Which HTTP method and URI does `destroy` use?","","DELETE /posts/{post}",["GET /posts/{post}/delete","POST /posts/destroy","PUT /posts/{post}"],"Deleting targets one specific resource with the DELETE verb."],
+["C","Why does Laravel need `@method('PUT')` in an edit form?","","HTML forms can only send GET or POST",["PUT is faster than POST","Blade cannot render PUT forms otherwise","It encrypts the form data"],"Laravel reads the hidden `_method` field and routes the POST as PUT."],
+["C","You submit a form and get “419 Page Expired”. What's the most likely cause?","","The CSRF token is missing or expired",["The route doesn't exist","The database is down","The validation rules failed"],"Add `@csrf` to the form, or refresh the page if the session expired."],
+["C","`Post::create($request->all())` throws `MassAssignmentException`. Why?","","The model doesn't allow those fields via `$fillable`",["The table doesn't exist","The request has no CSRF token","`create()` only accepts one field"],"Add the allowed columns to `$fillable` (and prefer `validated()` data over `all()`)."],
+["C","Why is `Post::create($request->all())` risky even with `$guarded = []`?","","Users could submit extra fields (like `is_admin`) that get saved",["It's slower than `save()`","It skips the `created_at` timestamp","It always creates duplicate rows"],"Whitelisting with `$fillable` and using validated data protect against this."],
+["C","What's the difference between `find()` and `findOrFail()`?","","`find()` returns null when missing; `findOrFail()` throws an exception that becomes a 404",["`find()` searches by name; `findOrFail()` by id","`findOrFail()` is deprecated","There's no difference"],"Use `findOrFail()` in controllers so missing records show a proper 404."],
+["C","What's the difference between `get()` and `first()`?","","`get()` returns a Collection of all matches; `first()` returns a single model or null",["`get()` returns one row; `first()` returns all rows","`first()` always throws if nothing matches","They're identical"],"Use `first()` when you expect one result."],
+["C","What happens when `$request->validate()` fails in a normal web request?","","Laravel redirects back with errors and the old input flashed to the session",["The app crashes with a 500 error","The data is saved anyway","Laravel returns a blank page"],"That's why `@error` and `old()` work right after a failed submit."],
+["C","By default, how does route model binding find the model for `/posts/{post}`?","","By the primary key (`id`)",["By the `slug` column","By the `title` column","By the `created_at` date"],"Use `{post:slug}` in the route, or override `getRouteKeyName()` in the model, to bind by another column."],
+["C","What is the N+1 query problem?","","Running 1 query for a list plus 1 more query per item to load its relationship",["Having N+1 columns in a table","Running a query one extra time on error","Creating N+1 duplicate rows"],"Looping 50 posts and calling `$post->user` runs 51 queries. `with('user')` fixes it."],
+["C","Why paginate instead of using `Post::all()` on a listing page?","","It loads only one page of rows, which saves memory and keeps pages fast",["`all()` doesn't return models","Pagination encrypts the data","`all()` can't be used in Blade"],"With thousands of rows, `all()` slows the page and wastes memory."],
+["C","Why use migrations instead of creating tables manually in phpMyAdmin?","","They're versioned in code, so every environment gets the same schema",["phpMyAdmin can't create tables","Migrations make queries faster","Laravel can't read manually created tables"],"Migrations can be rolled back, reviewed in Git, and run on any machine."],
+["C","What does a migration's `down()` method do?","","It reverses the changes made in `up()`",["It deletes the migration file","It runs after `up()` every time","It downgrades Laravel"],"`migrate:rollback` calls `down()`, for example `Schema::dropIfExists('posts')`."],
+["C","What's the difference between a seeder and a factory?","","A factory defines how to fake one model; a seeder decides what data to insert, often using factories",["They are the same thing","A seeder creates tables; a factory deletes them","Factories only work in production"],"Seeders orchestrate; factories generate."],
+["C","Why redirect after a successful POST instead of returning a view directly (Post/Redirect/Get)?","","Refreshing the page won't resubmit the form and create duplicates",["Views can't be returned from POST routes","Redirects are required for CSRF","It's faster for the database"],"After `store()`, redirect to `index` or `show` so a refresh only repeats a harmless GET."],
+["C","Why shouldn't deleting be done with a plain `<a href=\"/posts/5/delete\">` link?","","GET requests should never change data; links can be prefetched, crawled, or forged",["Links can't contain numbers","Laravel can't route GET requests","Anchor tags are deprecated"],"Use a form with `@csrf` and `@method('DELETE')`."],
+["C","What does `forceDelete()` do on a model that uses SoftDeletes?","","Permanently removes the row from the database",["Sets `deleted_at` to now","Restores the record","Deletes only related records"],"Normal `delete()` only soft-deletes. `forceDelete()` bypasses that."],
+["C","After soft-deleting a post, does `Post::all()` still include it?","","No, soft-deleted rows are excluded unless you use `withTrashed()`",["Yes, always","Only in Blade views","Only when `APP_DEBUG` is true"],"A global scope hides rows where `deleted_at` is not null."],
+["C","What table name does Laravel assume for a model named `Category`?","","categories",["category","Category","tbl_category"],"Laravel uses the snake_case plural. Override it with `protected $table` if needed."],
+["C","What's the difference between `{{ $title }}` and `{!! $title !!}` in Blade?","","`{{ }}` escapes HTML to prevent XSS; `{!! !!}` prints raw HTML",["`{!! !!}` escapes HTML; `{{ }}` doesn't","They're identical","`{!! !!}` is for comments"],"Only use `{!! !!}` for HTML you trust completely."],
+["C","Why move validation into a Form Request class?","","It keeps controllers slim and makes rules reusable and testable",["Controllers can't validate data","Form Requests skip CSRF checks","It makes validation optional"],"The controller method receives already-validated data."],
+["C","What's the difference between PUT and PATCH for updates?","","PUT replaces the whole resource; PATCH changes only some fields",["PATCH replaces everything; PUT changes some fields","PUT is for creating; PATCH is for deleting","There's no difference at all"],"Laravel's resource routes accept both for `update()`."],
+["C","When should you wrap several related writes in `DB::transaction()`?","","When they must all succeed or all fail together",["Whenever you read data","Only when using SQLite","When rendering Blade views"],"If an exception is thrown inside the closure, every change is rolled back."],
+["C","What does `$post->save()` do if the model already exists in the database?","","It runs an UPDATE for the changed attributes",["It inserts a duplicate row","It throws an exception","It deletes and re-creates the row"],"Eloquent tracks whether a model exists and issues INSERT or UPDATE accordingly."],
+["C","Where are database credentials normally configured in a Laravel app?","","In the `.env` file (read by `config/database.php`)",["In `routes/web.php`","In each model","In the Blade layout"],"Keys like `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` live in `.env`."],
+["C","What's the best way to stop users from editing posts they don't own?","","Authorization with policies or gates, e.g. `$this->authorize('update', $post)`",["Hide the Edit button in Blade only","Use a longer CSRF token","Disable route model binding"],"Hiding buttons isn't enough, because users can still send requests directly. Check on the server."],
+["C","Which command shows which URL maps to which controller method?","","`php artisan route:list`",["`php artisan migrate:status`","`php artisan view:list`","`php artisan make:route`"],"It's the quickest way to debug a 404 or a wrong controller action."]
+];
+
+const Q_REST = [
+// ---------- TERMS ----------
+["T","What does REST stand for?","","Representational State Transfer",["Remote Execution Service Transfer","Resource Endpoint Sync Technology","Request–Response Standard Transport"],"REST is an architectural style for networked APIs, described by Roy Fielding in 2000."],
+["T","What is an API?","","Application Programming Interface: a defined way for programs to communicate",["Automated Page Indexer","A database engine","A web hosting plan"],"A REST API lets clients like mobile apps or SPAs read and change data over HTTP."],
+["T","What is an endpoint?","","A specific URL plus HTTP method that a client can call, e.g. `GET /api/posts`",["The last line of a controller","The server's IP address","A database table"],"Each endpoint performs one action on a resource."],
+["T","In REST, what is a “resource”?","","Any thing the API exposes and identifies by URL, such as a post or a user",["A server's CPU and RAM","A CSS or JS file","A Laravel service provider"],"Resources are nouns: `/posts`, `/posts/5`, `/users/3/orders`."],
+["T","What is JSON?","","JavaScript Object Notation: a lightweight text format for structured data",["Java Serialized Object Network","A database engine","A JavaScript framework"],"Most REST APIs send and receive JSON, e.g. `{\"id\": 1, \"title\": \"Hello\"}`."],
+["T","What does it mean that REST is “stateless”?","","Each request carries everything the server needs; the server keeps no client session between requests",["The API cannot store data in a database","Responses never change","The server restarts after every request"],"That's why APIs send a token with every request instead of relying on a session cookie."],
+["T","What does “idempotent” mean for an HTTP method?","","Repeating the same request has the same effect as sending it once",["The request is always fast","The request never changes data","The request requires authentication"],"PUT and DELETE are idempotent. POST is not, because two POSTs usually create two records."],
+["T","What is a “safe” HTTP method?","","One that doesn't change server data, like GET or HEAD",["One that uses HTTPS","One that requires a token","One that can't return errors"],"Safe methods should only read. Never change data in a GET handler."],
+["T","What is an HTTP status code?","","A 3-digit number in the response that tells the client the outcome",["A unique ID for each request","The server's port number","An error message written in JSON"],"2xx = success, 3xx = redirection, 4xx = client error, 5xx = server error."],
+["T","What is the request body (payload)?","","The data sent with a request, typically JSON in POST, PUT, or PATCH",["The URL of the request","The list of response headers","The status code"],"GET requests normally carry no body. Filters go in query parameters instead."],
+["T","What are HTTP headers?","","Key-value metadata sent with requests and responses, like `Content-Type` or `Authorization`",["The first lines of a JSON body","HTML `<head>` tags","Database column names"],"Headers describe the message: its format, authentication, caching, and more."],
+["T","What is a Bearer token?","","An access token sent in the `Authorization` header; whoever holds it gets access",["A token stored in a cookie only","A password hash","A CSRF token"],"Format: `Authorization: Bearer <token>`. Always send it over HTTPS."],
+["T","What is Laravel Sanctum?","","A lightweight package for API token and SPA authentication",["Laravel's ORM","A rate-limiting package","A REST client for testing"],"Sanctum issues personal access tokens for mobile apps and simple APIs, and supports cookie auth for SPAs."],
+["T","What is Laravel Passport?","","A full OAuth2 server implementation for Laravel",["A CSS framework","A tool for generating migrations","Laravel's file storage driver"],"Use Passport when you need OAuth2 flows (e.g. third-party apps). Sanctum is simpler for first-party clients."],
+["T","What is an API Resource (`JsonResource`) in Laravel?","","A class that transforms a model into a JSON response shape",["A route that returns JSON","A database table for API logs","A controller with seven methods"],"It controls exactly which fields appear and how they're named or formatted."],
+["T","What is rate limiting (throttling)?","","Limiting how many requests a client can make in a time window",["Compressing responses","Caching database queries","Limiting the size of JSON bodies"],"Exceeding the limit returns 429 Too Many Requests."],
+["T","What is CORS?","","Cross-Origin Resource Sharing: browser rules about calling an API from another domain",["A JSON formatting standard","A Laravel authentication guard","A type of HTTP status code"],"If your frontend on `localhost:5173` calls an API on `localhost:8000`, the API must allow that origin."],
+["T","What is API versioning?","","Keeping several versions of an API (e.g. `/api/v1`, `/api/v2`) so changes don't break existing clients",["Tracking API code in Git","Upgrading Laravel","Numbering each request"],"Clients on v1 keep working while new clients use v2."],
+["T","What is a query parameter?","","A key-value pair after `?` in a URL, e.g. `/api/posts?page=2&sort=title`",["A value in the JSON body","A segment like `/posts/5`","A header value"],"Query parameters are typical for filtering, sorting, searching, and pagination."],
+["T","What is a path (route) parameter?","","A variable part of the URL path, e.g. the `5` in `/api/posts/5`",["A query string value","A header","A cookie"],"In Laravel, `{post}` in `/posts/{post}` is a route parameter."],
+["T","What does the `Accept` header do?","","Tells the server which response format the client wants, e.g. `application/json`",["Tells the server the format of the request body","Authenticates the user","Sets the response status code"],"Sending `Accept: application/json` makes Laravel return JSON errors instead of HTML redirects."],
+["T","What does the `Content-Type` header describe?","","The format of the body being sent, e.g. `application/json`",["The format the client wants back","The length of the URL","The user's language"],"For JSON requests, set `Content-Type: application/json` so the server parses the body correctly."],
+["T","What is Postman?","","A tool for sending HTTP requests and testing APIs",["A Laravel mail driver","A PHP extension","A database GUI"],"Postman (or Insomnia, Thunder Client, curl) lets you test endpoints without a frontend."],
+["T","What is HATEOAS?","","Hypermedia As The Engine Of Application State: responses include links to related actions",["A Laravel caching driver","An HTTP status code family","An encryption standard"],"Example: a post response including `links: { self, comments }`. It's part of strict REST but optional in most APIs."],
+["T","What is the OpenAPI Specification (Swagger)?","","A standard format for describing REST API endpoints, parameters, and responses",["A Laravel package for tokens","A database migration format","A rate limiter"],"OpenAPI docs can generate interactive documentation and client code."],
+["T","What is a personal access token in Sanctum?","","A token issued to a user that the client sends to authenticate API requests",["A password reset link","A CSRF token","A session cookie"],"Tokens are stored hashed in the `personal_access_tokens` table."],
+["T","What are token “abilities” in Sanctum?","","Permissions attached to a token, e.g. `['posts:read']`",["The token's expiry date","The user's roles in the database","The HTTP methods allowed by CORS"],"Check them with `$request->user()->tokenCan('posts:read')`."],
+["T","What is a nested resource?","","A resource accessed through its parent, like `/posts/5/comments`",["A JSON object inside an array","A controller inside a folder","A migration that creates two tables"],"Nesting expresses ownership. Keep it shallow (one level) for readability."],
+["T","What is a webhook?","","An HTTP request a service sends to your URL when an event happens",["A Laravel middleware","A type of database index","A request that the client polls repeatedly"],"Example: a payment provider POSTing to `/api/webhooks/payment` when a payment succeeds."],
+
+// ---------- FILL IN THE BLANK ----------
+["S","Set up API routing and Sanctum in Laravel 11+.","php artisan install:____","api",["sanctum","rest","routes"],"Laravel 11 doesn't ship `routes/api.php` by default. `install:api` creates it and installs Sanctum."],
+["S","API routes are defined in this file.","routes/____.php","api",["web","rest","json"],"Routes in `routes/api.php` are stateless and automatically prefixed with `/api`."],
+["S","Routes in `routes/api.php` are automatically prefixed with…","GET http://localhost:8000/____/posts","api",["v1","rest","json"],"`Route::get('/posts', ...)` in api.php becomes `/api/posts`."],
+["S","Register CRUD routes for an API (no create/edit form routes).","Route::____('posts', PostController::class);","apiResource",["resource","restResource","jsonResource"],"`apiResource` registers index, store, show, update, destroy, and skips create/edit."],
+["S","Generate a controller without the create and edit methods.","php artisan make:controller Api/PostController --____","api",["rest","json","resource-only"],"`--api` generates the five API methods only."],
+["S","Return JSON with a 201 Created status.","return response()->____($post, 201);","json",["send","api","data"],"`response()->json()` sets `Content-Type: application/json` and encodes the data."],
+["S","Return an empty 204 No Content response.","return response()->____();","noContent",["empty","none","status204"],"`noContent()` is common after a successful DELETE."],
+["S","Generate an API Resource class.","php artisan make:____ PostResource","resource",["transformer","json","api"],"The class is created in `app/Http/Resources`."],
+["S","API Resource classes extend this base class.","class PostResource extends ____\n{\n}","JsonResource",["Resource","ApiResource","Controller"],"`Illuminate\\Http\\Resources\\Json\\JsonResource` is the base for single-model resources."],
+["S","Define the JSON shape of a resource.","public function ____(Request $request): array\n{\n    return [\n        'id' => $this->id,\n        'title' => $this->title,\n    ];\n}","toArray",["toJson","format","transform"],"Laravel calls `toArray()` when converting the resource into a response."],
+["S","Return one post through its resource.","return new PostResource(____);","$post",["Post::class","'post'","$request"],"Wrap the model instance; `$this` inside the resource then refers to it."],
+["S","Return a list of posts through the resource.","return PostResource::____(Post::paginate(10));","collection",["many","list","array"],"`collection()` maps every item. With a paginator, `links` and `meta` are added automatically."],
+["S","Only include comments if they were eager loaded.","'comments' => CommentResource::collection($this->____('comments')),","whenLoaded",["ifLoaded","loaded","with"],"`whenLoaded()` prevents N+1 queries by skipping unloaded relationships."],
+["S","Remove the outer `data` wrapper from all resources.","JsonResource::____();","withoutWrapping",["unwrap","noWrap","disableData"],"Call it in `AppServiceProvider::boot()` if you don't want responses wrapped in `data`."],
+["S","Set a custom status code on a resource response.","return (new PostResource($post))\n    ->response()\n    ->____(201);","setStatusCode",["status","code","withStatus"],"`response()` turns the resource into a JsonResponse you can modify."],
+["S","Let the User model issue Sanctum tokens.","use Laravel\\Sanctum\\____;\n\nclass User extends Authenticatable\n{\n    use HasApiTokens;\n}","HasApiTokens",["Tokenable","ApiTokens","UsesSanctum"],"The `HasApiTokens` trait adds `createToken()` and the `tokens()` relationship."],
+["S","Issue a new token for the user.","$token = $user->____('mobile-app')->plainTextToken;","createToken",["newToken","issueToken","token"],"The string argument is the token's name, which helps identify devices."],
+["S","Get the token string to send back to the client.","$token = $user->createToken('app')->____;","plainTextToken",["token","value","secret"],"The plain text value is only available now. The database stores a hash."],
+["S","Protect routes with Sanctum token authentication.","Route::middleware('auth:____')->group(function () {\n    Route::apiResource('posts', PostController::class);\n});","sanctum",["api","token","bearer"],"`auth:sanctum` rejects requests without a valid token with 401."],
+["S","Send the token in the request header.","Authorization: ____ 1|aBcD3fGh...","Bearer",["Token","Basic","Key"],"Sanctum reads the token from `Authorization: Bearer ...`."],
+["S","Ask the server for JSON responses.","Accept: application/____","json",["api","text","rest"],"With this header, Laravel returns JSON validation errors (422) and JSON 401/404 errors."],
+["S","Limit a route group to 60 requests per minute.","Route::middleware('throttle:____')->group(function () {\n    // ...\n});","60,1",["1,60","60/min","60:per-minute"],"`throttle:60,1` means 60 attempts per 1 minute. Over the limit, clients get 429."],
+["S","Log out by revoking only the token used for this request.","$request->user()->____()->delete();","currentAccessToken",["token","activeToken","lastToken"],"This logs out the current device and keeps the others signed in."],
+["S","Revoke all of a user's tokens (log out everywhere).","$request->user()->____()->delete();","tokens",["allTokens","accessTokens","sessions"],"`tokens()` is a relationship, so `delete()` removes every token row."],
+["S","Group routes under a version prefix.","Route::prefix('____')->group(function () {\n    Route::apiResource('posts', PostController::class);\n});","v1",["version","1.0","latest"],"The full URL becomes `/api/v1/posts`."],
+["S","Return the authenticated user.","Route::middleware('auth:sanctum')->get('/user', function (Request $request) {\n    return $request->____();\n});","user",["auth","me","token"],"`$request->user()` returns the user who owns the token."],
+["S","Delete post 1 with curl.","curl -X ____ http://localhost:8000/api/posts/1 \\\n  -H \"Accept: application/json\"","DELETE",["REMOVE","DESTROY","POST"],"`-X` sets the HTTP method."],
+["S","Send JSON from JavaScript with fetch.","fetch('/api/posts', {\n  method: 'POST',\n  headers: { 'Content-Type': '____' },\n  body: JSON.stringify(data)\n});","application/json",["text/json","json","application/x-www-form-urlencoded"],"The server uses `Content-Type` to know how to parse the body."],
+["S","Convert a JavaScript object to a JSON string for the request body.","body: JSON.____(data)","stringify",["parse","encode","toString"],"`JSON.parse()` does the reverse: string → object."],
+["S","Call an external API with Laravel's HTTP client.","$response = Http::____('https://api.example.com/posts');","get",["fetch","request","call"],"`Illuminate\\Support\\Facades\\Http` wraps Guzzle with a fluent API."],
+["S","Attach a bearer token with the HTTP client.","Http::____($token)->post('https://api.example.com/posts', $data);","withToken",["bearer","auth","withBearer"],"`withToken()` sets the `Authorization: Bearer ...` header."],
+["S","Decode the JSON body of an HTTP client response.","$data = $response->____();","json",["decode","body","array"],"`json()` returns the decoded array. `body()` returns the raw string."],
+["S","Send a JSON POST in a feature test.","$this->____('/api/posts', ['title' => 'Hello'])\n     ->assertStatus(201);","postJson",["post","jsonPost","sendJson"],"`postJson()` sends JSON and sets `Accept: application/json`."],
+["S","Assert the response status in a test.","$response->____(200);","assertStatus",["assertCode","expectStatus","statusIs"],"Shortcuts like `assertOk()` and `assertCreated()` also exist."],
+["S","Check a user's login credentials.","if (! Auth::____($request->only('email', 'password'))) {\n    return response()->json(['message' => 'Invalid credentials'], 401);\n}","attempt",["login","check","verify"],"`Auth::attempt()` returns true if the credentials match."],
+["S","Verify a plain password against a stored hash.","if (Hash::____($request->password, $user->password)) {","check",["verify","compare","equals"],"`Hash::check()` is the safe way to compare passwords."],
+["S","Hash a password before saving a new user.","'password' => ____::make($request->password),","Hash",["Crypt","Bcrypt","Password"],"Never store plain passwords. `Hash::make()` uses bcrypt or argon by default."],
+["S","Only register the index and show API routes.","Route::apiResource('posts', PostController::class)->____(['index', 'show']);","only",["just","limit","include"],"Use `except()` to exclude specific actions instead."],
+["S","Check a Sanctum token ability.","if ($request->user()->____('posts:delete')) {","tokenCan",["can","hasAbility","allows"],"`tokenCan()` checks the abilities given when the token was created."],
+
+// ---------- CONCEPTS ----------
+["C","Which HTTP method is used to read (retrieve) data?","","GET",["POST","PUT","DELETE"],"GET is safe and idempotent: it should never change data."],
+["C","Which HTTP method is typically used to create a new resource?","","POST",["GET","PUT","PATCH"],"`POST /api/posts` creates a post and usually returns 201."],
+["C","What's the difference between PUT and PATCH?","","PUT replaces the whole resource; PATCH updates only the fields sent",["PATCH replaces the resource; PUT updates part of it","PUT creates; PATCH deletes","They're unrelated to updating"],"In practice many Laravel APIs treat both the same, but the intent differs."],
+["C","Which method is NOT idempotent?","","POST",["GET","PUT","DELETE"],"Sending the same POST twice usually creates two records."],
+["C","What does status code 200 mean?","","OK: the request succeeded",["Created","No Content","Accepted for later processing"],"The standard response for a successful GET or update."],
+["C","What does status code 201 mean?","","Created: a new resource was made",["OK with no body","Moved permanently","Unauthorized"],"Return 201 after a successful POST, often with the new resource in the body."],
+["C","What does status code 204 mean?","","No Content: success, with an empty body",["Not found","Created","Server error"],"Common after a successful DELETE."],
+["C","What does status code 400 mean?","","Bad Request: the request is malformed",["Unauthorized","Server crashed","Created"],"Example: invalid JSON syntax in the body."],
+["C","What's the difference between 401 and 403?","","401 = not authenticated (no/invalid token); 403 = authenticated but not allowed",["401 = not allowed; 403 = not authenticated","Both mean the route doesn't exist","401 is a server error; 403 is a client error"],"401: “Who are you?” 403: “I know who you are, and you can't do this.”"],
+["C","What does status code 404 mean?","","Not Found: the resource or route doesn't exist",["Forbidden","Validation failed","Too many requests"],"Route model binding returns 404 when no record matches the id."],
+["C","What status does Laravel return when API validation fails?","","422 Unprocessable Content (Unprocessable Entity)",["400 Bad Request","500 Internal Server Error","302 Found"],"The JSON body includes a `message` and an `errors` object keyed by field."],
+["C","What does status code 429 mean?","","Too Many Requests: the client hit the rate limit",["Request timeout","Payload too large","Conflict"],"Clients should wait (see the `Retry-After` header) before retrying."],
+["C","What does status code 500 mean?","","Internal Server Error: something broke on the server",["The client sent bad data","The resource was deleted","The user isn't logged in"],"5xx errors are the server's fault. Check `storage/logs/laravel.log`."],
+["C","What does status code 405 mean?","","Method Not Allowed: the route exists but not for that HTTP method",["Not found","Unauthorized","Gone"],"Example: sending DELETE to a route defined only for GET."],
+["C","What's the difference between `Route::resource` and `Route::apiResource`?","","`apiResource` leaves out the `create` and `edit` routes, which only serve HTML forms",["`apiResource` adds authentication automatically","`resource` only works for APIs","They're identical"],"APIs don't render forms, so those two routes aren't needed."],
+["C","Which endpoint name follows REST conventions best?","","`GET /api/posts`",["`GET /api/getAllPosts`","`POST /api/fetchPosts`","`GET /api/posts/list/all`"],"Use plural nouns for resources and let the HTTP method express the action."],
+["C","Which is the RESTful way to update post 5?","","`PUT /api/posts/5`",["`POST /api/updatePost?id=5`","`GET /api/posts/5/update`","`PUT /api/posts/update/5`"],"The URL names the resource; the verb names the action."],
+["C","Where should filtering options like status and sorting go in a REST GET request?","","Query parameters, e.g. `/api/posts?status=published&sort=-created_at`",["In the JSON body","In the URL path as `/posts/published/sort`","In the `Authorization` header"],"GET requests normally have no body, and query parameters keep URLs cacheable."],
+["C","Why use API Resources instead of returning models directly?","","To control exactly which fields are exposed and how they're formatted",["Models can't be converted to JSON","Resources make queries faster","Resources are required for routes to work"],"You can rename fields, format dates, and hide internal columns consistently."],
+["C","How do you keep a user's password hash out of JSON responses when returning the model?","","Add it to the model's `$hidden` array",["Add it to `$fillable`","Use `@csrf`","Set `APP_DEBUG=false`"],"Laravel's default User model already hides `password` and `remember_token`."],
+["C","Why does a validation error in your API return an HTML redirect instead of JSON?","","The request didn't send `Accept: application/json`",["The API has no routes","Sanctum is not installed","The controller returns a view"],"Laravel decides between a redirect and a JSON 422 based on whether the client expects JSON."],
+["C","When would you choose Passport over Sanctum?","","When you need a full OAuth2 server, e.g. letting third-party apps access users' data",["Whenever you build a mobile app","For any API that uses JSON","When you want simpler setup"],"Sanctum covers first-party SPAs and mobile apps with less complexity."],
+["C","Why can you only show a Sanctum token's plain text once?","","The database stores only a hash of the token",["Tokens expire after one use","Laravel encrypts it with the user's password","It's a security setting you can turn off"],"If the client loses it, issue a new token."],
+["C","Why don't token-authenticated API routes need CSRF tokens?","","CSRF relies on browsers sending cookies automatically; bearer tokens aren't sent automatically",["API routes are always public","JSON can't be forged","Sanctum disables all security checks"],"The client must deliberately attach the token, so a malicious site can't ride on it."],
+["C","A Vue app on `localhost:5173` gets a CORS error calling your API on `localhost:8000`. What's the fix?","","Allow that origin in the API's CORS configuration",["Switch from GET to POST","Disable JSON","Add `@csrf` to the Vue component"],"Laravel handles CORS through its CORS middleware and `config/cors.php` (publish it with `php artisan config:publish cors`)."],
+["C","Why version an API (`/api/v1`)?","","So breaking changes can ship in a new version without breaking existing clients",["Versioning makes responses faster","Laravel requires it","It replaces authentication"],"Mobile apps especially can't be forced to update immediately."],
+["C","Why should a REST API return a consistent error format?","","Clients can handle all errors with the same logic",["It makes the server faster","HTTP requires it","So errors can be cached"],"For example, always `{ \"message\": \"...\", \"errors\": { ... } }`."],
+["C","What does `Post::paginate(10)` add when returned through an API Resource collection?","","`links` and `meta` objects with page info",["Nothing; only the data array is returned","A `next_token` cursor header","An HTML pagination bar"],"`meta` includes `current_page`, `last_page`, `per_page`, and `total`."],
+["C","Why should an API that uses bearer tokens always run over HTTPS?","","Tokens sent over plain HTTP can be intercepted and reused",["HTTPS makes JSON smaller","Bearer tokens only work on port 443","Laravel blocks HTTP in production"],"Anyone who copies the token can act as the user until it's revoked."],
+["C","Why does a DELETE request count as idempotent even though the second call returns 404?","","The server's state is the same after one call or many: the resource is gone",["Because it returns the same status every time","Because DELETE never changes data","It isn't idempotent"],"Idempotency is about the effect on the server, not identical responses."],
+["C","Where is the default `api` rate limiter defined in a modern Laravel app?","","In a service provider's `boot()` method using `RateLimiter::for('api', ...)`",["In `.env` as `API_LIMIT`","In each controller's constructor","In `routes/web.php`"],"You can customize it, e.g. `Limit::perMinute(60)->by($request->user()?->id ?: $request->ip())`."],
+["C","What does a `Location` header in a 201 response usually contain?","","The URL of the newly created resource",["The server's physical location","The client's IP address","The token expiry time"],"Example: `Location: /api/posts/42` after creating post 42."]
+];
+
+
+const TOPICS = [
+  {id:"intervention", label:"Intervention Image", items:Q_INTERVENTION,
+   intro:"Image handling in Laravel with Intervention Image: installing it, drivers, resizing, effects, watermarks, encoding, and storing uploads."},
+  {id:"crud", label:"Laravel CRUD", items:Q_CRUD,
+   intro:"Create, Read, Update, Delete in Laravel: migrations, Eloquent models, resource controllers, routes, Blade forms, validation, and pagination."},
+  {id:"rest", label:"REST API", items:Q_REST,
+   intro:"REST principles and building JSON APIs in Laravel: HTTP methods and status codes, apiResource, API Resources, Sanctum tokens, and testing."}
+];
+const TYPE_LABEL = {T:"Term", S:"Fill in the blank", C:"Concept"};
+const LETTERS = "ABCD";
+
+// ---------- persistence (optional) ----------
+const STORE_KEY = "laravel-reviewer-v1";
+let answers = {};
+try { answers = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch(e) { answers = {}; }
+function persist(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(answers)); } catch(e){} }
+TOPICS.forEach(t => { if(!answers[t.id]) answers[t.id] = {}; });
+
+// ---------- stable option shuffling ----------
+function hash(s){ let h = 2166136261; for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h,16777619); } return h>>>0; }
+function rng(seed){ return function(){ seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }; }
+TOPICS.forEach(t => t.items.forEach((q, i) => {
+  const opts = [{text:q[3], ok:true}].concat(q[4].map(w => ({text:w, ok:false})));
+  const r = rng(hash(t.id + i + q[1]));
+  for(let k=opts.length-1;k>0;k--){ const j = Math.floor(r()*(k+1)); [opts[k],opts[j]] = [opts[j],opts[k]]; }
+  q.opts = opts;
+}));
+
+// ---------- helpers ----------
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function inline(s){ return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>"); }
+function codeBlock(s){ return esc(s).replace(/____/g, '<span class="blank">____</span>'); }
+
+let current = "intervention", filter = "all", hideAnswered = false;
+try { const h = location.hash.slice(1); if(TOPICS.some(t=>t.id===h)) current = h; } catch(e){}
+
+function topic(){ return TOPICS.find(t => t.id === current); }
+function score(t){
+  const a = answers[t.id]; let answered = 0, correct = 0;
+  for(const k in a){ answered++; if(t.items[k] && t.items[k].opts[a[k]] && t.items[k].opts[a[k]].ok) correct++; }
+  return {answered, correct, total:t.items.length};
+}
+
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = TOPICS.map(t => {
+    const s = score(t);
+    return `<button class="${t.id===current?'active':''}" data-t="${t.id}">${esc(t.label)} <span class="pill">${s.correct}/${s.total}</span></button>`;
+  }).join("");
+}
+function renderChips(){
+  const opts = [["all","All"],["T","Terms"],["S","Fill in the blank"],["C","Concepts"]];
+  const items = topic().items;
+  document.getElementById("chips").innerHTML = opts.map(([k,l]) => {
+    const n = k==="all" ? items.length : items.filter(q=>q[0]===k).length;
+    return `<button class="chip ${filter===k?'on':''}" data-f="${k}">${l} (${n})</button>`;
+  }).join("");
+}
+function renderStats(){
+  const s = score(topic());
+  const pct = s.answered ? Math.round(s.correct/s.answered*100) : 0;
+  document.getElementById("stats").innerHTML =
+    `<span>Answered <b>${s.answered}/${s.total}</b></span><span>Correct <b>${s.correct}</b></span><span>Score <b>${pct}%</b></span>`;
+  document.getElementById("prog").style.width = (s.answered/s.total*100) + "%";
+}
+
+function cardHTML(t, i){
+  const q = t.items[i];
+  const chosen = answers[t.id][i];
+  const done = chosen !== undefined;
+  const right = done && q.opts[chosen].ok;
+  const opts = q.opts.map((o, k) => {
+    let cls = "opt";
+    if(done){
+      if(o.ok) cls += " is-correct";
+      else if(k === chosen) cls += " is-wrong";
+      else cls += " dim";
     }
-    const savedTheme = localStorage.getItem('devnet_v1_theme');
-    if (savedTheme === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      document.getElementById('themeBtn').textContent = 'Light Mode';
-    }
-  } catch (e) {}
+    const body = q[0]==="S" ? `<code class="full">${esc(o.text)}</code>` : inline(o.text);
+    return `<button class="${cls}" data-q="${i}" data-o="${k}" ${done?"disabled":""}><span class="letter">${LETTERS[k]}</span><span class="otext">${body}</span></button>`;
+  }).join("");
+  const correctOpt = q.opts.find(o => o.ok);
+  const explain = done ? `<div class="explain ${right?'ok':'bad'}"><strong>${right ? "Correct!" : "Not quite. Answer: " + (q[0]==="S" ? "<code>"+esc(correctOpt.text)+"</code>" : inline(correctOpt.text))}</strong>${inline(q[5])}</div>` : "";
+  return `<article class="card ${done?(right?'correct':'wrong'):''}" id="q-${i}">
+    <div class="qhead"><div class="num">${i+1}.</div><div>
+      <span class="badge b-${q[0]}">${TYPE_LABEL[q[0]]}</span>
+      <div class="qtext">${inline(q[1])}</div>
+      ${q[2] ? `<pre>${codeBlock(q[2])}</pre>` : ""}
+    </div></div>
+    <div class="opts">${opts}</div>${explain}
+  </article>`;
 }
 
-function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+function renderMain(){
+  const t = topic();
+  const idx = t.items.map((q,i)=>i).filter(i => (filter==="all" || t.items[i][0]===filter) && !(hideAnswered && answers[t.id][i]!==undefined));
+  document.getElementById("main").innerHTML =
+    `<p class="intro">${esc(t.intro)} Pick an answer to see whether it's right and why.</p>` +
+    (idx.length ? idx.map(i => cardHTML(t,i)).join("") : `<div class="empty">Nothing to show with the current filters.</div>`);
 }
+function renderAll(){ renderTabs(); renderChips(); renderStats(); renderMain(); fixOffset(); }
+function fixOffset(){ document.documentElement.style.setProperty("--hdr", document.getElementById("hdr").offsetHeight + "px"); }
 
-function initTopics() {
-  const topics = [...new Set(QUESTIONS.map(q => q.topic))].sort();
-  const sel = document.getElementById('topicFilter');
-  topics.forEach(t => {
-    const opt = document.createElement('option');
-    opt.value = t;
-    opt.textContent = t;
-    sel.appendChild(opt);
-  });
-}
-
-function toggleTheme() {
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  if (isDark) {
-    document.documentElement.removeAttribute('data-theme');
-    document.getElementById('themeBtn').textContent = 'Dark Mode';
-    localStorage.setItem('devnet_v1_theme', 'light');
-  } else {
-    document.documentElement.setAttribute('data-theme', 'dark');
-    document.getElementById('themeBtn').textContent = 'Light Mode';
-    localStorage.setItem('devnet_v1_theme', 'dark');
-  }
-}
-
-function setMode(newMode) {
-  mode = newMode;
-  document.getElementById('modeReview').classList.toggle('active', mode === 'review');
-  document.getElementById('modeQuiz').classList.toggle('active', mode === 'quiz');
-  document.getElementById('modeFlash').classList.toggle('active', mode === 'flash');
-  document.getElementById('toggleAllBtn').style.display = mode === 'review' ? '' : 'none';
-  flashIndex = 0;
-  render();
-}
-
-function toggleAllAnswers() {
-  showAllAnswers = !showAllAnswers;
-  document.getElementById('toggleAllBtn').textContent = showAllAnswers ? 'Hide All Answers' : 'Show All Answers';
-  QUESTIONS.forEach(q => { state.revealed[q.id] = showAllAnswers; });
-  render();
-}
-
-function shuffleQuestions() {
-  for (let i = currentOrder.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [currentOrder[i], currentOrder[j]] = [currentOrder[j], currentOrder[i]];
-  }
-  flashIndex = 0;
-  render();
-}
-
-function resetOrder() {
-  currentOrder = QUESTIONS.map((_, i) => i);
-  flashIndex = 0;
-  render();
-}
-
-function resetProgress() {
-  if (!confirm('Reset all quiz answers, revealed states, and bookmarks?')) return;
-  state = { bookmarks: {}, revealed: {}, quizSelected: {}, quizChecked: {}, quizCorrect: {} };
-  showAllAnswers = false;
-  document.getElementById('toggleAllBtn').textContent = 'Show All Answers';
-  saveState();
-  render();
-}
-
-function toggleBookmark(id) {
-  state.bookmarks[id] = !state.bookmarks[id];
-  if (!state.bookmarks[id]) delete state.bookmarks[id];
-  saveState();
-  render();
-}
-
-function toggleReveal(id) {
-  state.revealed[id] = !state.revealed[id];
-  render();
-}
-
-function selectOption(qId, optIdx, isMulti) {
-  if (mode !== 'quiz') return;
-  if (state.quizChecked[qId]) return;
-  let arr = state.quizSelected[qId] ? [...state.quizSelected[qId]] : [];
-  if (isMulti) {
-    const pos = arr.indexOf(optIdx);
-    if (pos >= 0) arr.splice(pos, 1);
-    else arr.push(optIdx);
-  } else {
-    arr = [optIdx];
-  }
-  state.quizSelected[qId] = arr;
-  saveState();
-  render();
-}
-
-function checkQuizAnswer(qId) {
-  const q = QUESTIONS.find(x => x.id === qId);
-  if (!q) return;
-  if (q.type === 'match') {
-    state.quizChecked[qId] = true;
-    state.quizCorrect[qId] = true;
-    state.revealed[qId] = true;
-    saveState();
-    render();
-    return;
-  }
-  const chosen = (state.quizSelected[qId] || []).slice().sort((a,b) => a - b);
-  if (chosen.length === 0) {
-    alert('Please select an answer first.');
-    return;
-  }
-  const expected = q.answers.slice().sort((a,b) => a - b);
-  const isRight = chosen.length === expected.length && chosen.every((v, i) => v === expected[i]);
-  state.quizChecked[qId] = true;
-  state.quizCorrect[qId] = isRight;
-  saveState();
-  render();
-}
-
-function retryQuizQuestion(qId) {
-  delete state.quizSelected[qId];
-  delete state.quizChecked[qId];
-  delete state.quizCorrect[qId];
-  saveState();
-  render();
-}
-
-function getFilteredQuestions() {
-  const query = document.getElementById('searchInput').value.trim().toLowerCase();
-  const topic = document.getElementById('topicFilter').value;
-  const status = document.getElementById('statusFilter').value;
-
-  return currentOrder.map(i => QUESTIONS[i]).filter(q => {
-    if (topic !== 'ALL' && q.topic !== topic) return false;
-    if (status === 'BOOKMARKED' && !state.bookmarks[q.id]) return false;
-    if (status === 'UNANSWERED' && state.quizChecked[q.id]) return false;
-    if (status === 'WRONG' && state.quizCorrect[q.id] !== false) return false;
-    if (query) {
-      const hay = [
-        'q' + q.id,
-        String(q.id),
-        q.topic,
-        q.q,
-        q.code || '',
-        q.exp || '',
-        ...(q.options || []),
-        ...((q.pairs || []).flat())
-      ].join(' ').toLowerCase();
-      if (!hay.includes(query)) return false;
-    }
-    return true;
-  });
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function buildQuestionCard(q) {
-  const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
-  const isBookmarked = !!state.bookmarks[q.id];
-  const isRevealed = !!state.revealed[q.id];
-  const isChecked = !!state.quizChecked[q.id];
-  const selected = state.quizSelected[q.id] || [];
-
-  const typeLabel = q.type === 'multi'
-    ? `Multiple Choice (Choose ${q.answers.length})`
-    : q.type === 'match'
-      ? 'Matching / Ordering'
-      : 'Single Choice';
-
-  let bodyHtml = '';
-  if (q.code) {
-    bodyHtml += `<pre class="code-block">${escapeHtml(q.code)}</pre>`;
-  }
-
-  if (q.type === 'match') {
-    const showMatch = (mode === 'review' && isRevealed) || (mode === 'flash' && isRevealed) || (mode === 'quiz' && isChecked);
-    if (showMatch) {
-      bodyHtml += `<table class="match-table"><thead><tr><th>Item / Slot</th><th>Correct Match</th></tr></thead><tbody>`;
-      q.pairs.forEach(([k, v]) => {
-        bodyHtml += `<tr><td class="match-key">${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`;
-      });
-      bodyHtml += `</tbody></table>`;
-    } else {
-      bodyHtml += `<table class="match-table"><thead><tr><th>Item / Slot</th><th>Match (Hidden)</th></tr></thead><tbody>`;
-      q.pairs.forEach(([k]) => {
-        bodyHtml += `<tr><td class="match-key">${escapeHtml(k)}</td><td style="color:var(--muted);font-style:italic;">Click "${mode === 'quiz' ? 'Reveal & Mark Reviewed' : 'Show Answer'}" to view match</td></tr>`;
-      });
-      bodyHtml += `</tbody></table>`;
-    }
-  } else {
-    bodyHtml += `<div class="options-list">`;
-    q.options.forEach((opt, idx) => {
-      let cls = 'option-item';
-      const isCorrectOpt = q.answers.includes(idx);
-      const isChosen = selected.includes(idx);
-
-      if (mode === 'quiz') {
-        if (isChecked) {
-          if (isCorrectOpt) cls += ' correct';
-          else if (isChosen && !isCorrectOpt) cls += ' wrong';
-        } else if (isChosen) {
-          cls += ' selected';
-        }
-      } else {
-        if (isRevealed && isCorrectOpt) cls += ' correct';
-      }
-
-      const onclickAttr = mode === 'quiz' ? `onclick="selectOption(${q.id}, ${idx}, ${q.type === 'multi'})"` : '';
-      bodyHtml += `
-        <div class="${cls}" ${onclickAttr}>
-          <span class="opt-letter">${letters[idx]}</span>
-          <span>${escapeHtml(opt)}</span>
-        </div>`;
-    });
-    bodyHtml += `</div>`;
-  }
-
-  let footerHtml = `<div class="card-footer">`;
-  if (mode === 'quiz') {
-    if (!isChecked) {
-      footerHtml += `<button class="btn-solid" onclick="checkQuizAnswer(${q.id})">${q.type === 'match' ? 'Reveal & Mark Reviewed' : 'Check Answer'}</button>`;
-    } else {
-      const verdict = state.quizCorrect[q.id]
-        ? `<span style="color:var(--correct-border);font-weight:700;">✔ Correct</span>`
-        : `<span style="color:var(--wrong-border);font-weight:700;">✘ Incorrect</span>`;
-      footerHtml += `${verdict} <button class="btn-outline" onclick="retryQuizQuestion(${q.id})">Try Again</button>`;
-    }
-  } else {
-    footerHtml += `<button class="btn-solid" onclick="toggleReveal(${q.id})">${isRevealed ? 'Hide Answer' : 'Show Answer'}</button>`;
-  }
-  footerHtml += `</div>`;
-
-  let expHtml = '';
-  const showExp = (mode === 'quiz' && isChecked) || (mode !== 'quiz' && isRevealed);
-  if (showExp && q.exp) {
-    expHtml = `<div class="explanation"><strong>Explanation:</strong> ${escapeHtml(q.exp)}</div>`;
-  }
-
-  return `
-    <div class="card" id="qcard-${q.id}">
-      <div class="card-header">
-        <div class="badges">
-          <span class="q-num">Q${q.id}</span>
-          <span class="topic-badge">${escapeHtml(q.topic)}</span>
-          <span class="type-badge">${typeLabel}</span>
-        </div>
-        <button class="bookmark-btn ${isBookmarked ? 'saved' : ''}" onclick="toggleBookmark(${q.id})">
-          ${isBookmarked ? '★ Bookmarked' : '☆ Bookmark'}
-        </button>
-      </div>
-      <div class="q-text">${escapeHtml(q.q)}</div>
-      ${bodyHtml}
-      ${footerHtml}
-      ${expHtml}
-    </div>
-  `;
-}
-
-function updateStats(filtered) {
-  document.getElementById('statShowing').textContent = `${filtered.length} / ${QUESTIONS.length}`;
-  const answeredIds = Object.keys(state.quizChecked).filter(k => state.quizChecked[k]);
-  const correctIds = answeredIds.filter(k => state.quizCorrect[k]);
-  document.getElementById('statAnswered').textContent = `${answeredIds.length} / ${QUESTIONS.length}`;
-  if (answeredIds.length > 0) {
-    const pct = Math.round((correctIds.length / answeredIds.length) * 100);
-    document.getElementById('statScore').textContent = `${correctIds.length}/${answeredIds.length} (${pct}%)`;
-  } else {
-    document.getElementById('statScore').textContent = '—';
-  }
-  const bmCount = Object.keys(state.bookmarks).filter(k => state.bookmarks[k]).length;
-  document.getElementById('statBookmarks').textContent = bmCount;
-  const pctDone = Math.round((answeredIds.length / QUESTIONS.length) * 100);
-  document.getElementById('progressFill').style.width = `${pctDone}%`;
-}
-
-function flashNav(delta) {
-  const filtered = getFilteredQuestions();
-  if (!filtered.length) return;
-  flashIndex = (flashIndex + delta + filtered.length) % filtered.length;
-  render();
-}
-
-function render() {
-  const filtered = getFilteredQuestions();
-  updateStats(filtered);
-  const container = document.getElementById('contentArea');
-
-  if (!filtered.length) {
-    container.innerHTML = `<div class="empty-state"><h3>No matching questions found</h3><p>Try clearing your search or filter settings.</p></div>`;
-    return;
-  }
-
-  if (mode === 'flash') {
-    if (flashIndex >= filtered.length) flashIndex = 0;
-    const q = filtered[flashIndex];
-    container.innerHTML = buildQuestionCard(q) + `
-      <div class="flashcard-nav">
-        <button class="btn-outline" onclick="flashNav(-1)">← Previous</button>
-        <span style="font-size:0.9rem;color:var(--muted);">
-          Card <strong>${flashIndex + 1}</strong> of <strong>${filtered.length}</strong>
-          &nbsp;•&nbsp; Shortcuts: <span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">Space</span> Reveal <span class="kbd">B</span> Bookmark
-        </span>
-        <button class="btn-outline" onclick="flashNav(1)">Next →</button>
-      </div>
-    `;
-  } else {
-    container.innerHTML = filtered.map(buildQuestionCard).join('');
-  }
-}
-
-document.addEventListener('keydown', (e) => {
-  if (mode !== 'flash') return;
-  if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-  const filtered = getFilteredQuestions();
-  if (!filtered.length) return;
-  const q = filtered[flashIndex];
-  if (e.key === 'ArrowRight') { e.preventDefault(); flashNav(1); }
-  else if (e.key === 'ArrowLeft') { e.preventDefault(); flashNav(-1); }
-  else if (e.key === ' ') { e.preventDefault(); toggleReveal(q.id); }
-  else if (e.key.toLowerCase() === 'b') { e.preventDefault(); toggleBookmark(q.id); }
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-t]"); if(!b) return;
+  current = b.dataset.t; filter = "all";
+  try { history.replaceState(null, "", "#" + current); } catch(err){}
+  renderAll(); window.scrollTo({top:0});
 });
-
-loadState();
-initTopics();
-render();
+document.getElementById("chips").addEventListener("click", e => {
+  const b = e.target.closest("button[data-f]"); if(!b) return;
+  filter = b.dataset.f; renderChips(); renderMain();
+});
+document.getElementById("hideAnswered").addEventListener("change", e => { hideAnswered = e.target.checked; renderMain(); });
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if(Object.keys(answers[current]).length === 0) return;
+  answers[current] = {}; persist(); renderAll();
+});
+document.getElementById("main").addEventListener("click", e => {
+  const b = e.target.closest("button.opt"); if(!b || b.disabled) return;
+  const t = topic(), i = +b.dataset.q;
+  answers[t.id][i] = +b.dataset.o; persist();
+  const card = document.getElementById("q-" + i);
+  card.outerHTML = cardHTML(t, i);
+  renderTabs(); renderStats();
+});
+window.addEventListener("resize", fixOffset);
+renderAll();
 </script>
 </body>
 </html>
