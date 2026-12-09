@@ -1,551 +1,133 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Laravel Reviewer: Intervention Image, CRUD and REST API</title>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pegay backend: defense notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --accent:#e8412f; --accent-soft:#fdecea; --ink:#1c1f24; --muted:#636a75;
-    --line:#e3e5e9; --bg:#f6f7f9; --card:#ffffff;
-    --ok:#15803d; --ok-bg:#ecfdf3; --ok-line:#86efac;
-    --bad:#c62828; --bad-bg:#fff1f1; --bad-line:#fca5a5;
-    --code-bg:#f1f3f6; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  }
-  *{box-sizing:border-box}
-  html{scroll-padding-top:150px}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
-  header.top{position:sticky;top:0;z-index:10;background:#16181d;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
-  .bar{max-width:980px;margin:0 auto;padding:12px 18px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  .brand{font-weight:700;letter-spacing:.2px;font-size:17px;display:flex;align-items:center;gap:8px;margin-right:auto}
-  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
-  .brand small{font-weight:400;color:#a9afba;font-size:13px}
-  nav.tabs{max-width:980px;margin:0 auto;padding:10px 18px 0;display:flex;gap:4px;overflow-x:auto}
-  nav.tabs button{all:unset;cursor:pointer;padding:10px 16px;border-radius:10px 10px 0 0;color:#c9ced6;font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center;white-space:nowrap}
-  nav.tabs button:hover{color:#fff;background:#23262d}
-  nav.tabs button.active{background:var(--bg);color:var(--ink)}
-  nav.tabs .pill{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:#2d313a;color:#d6dae1}
-  nav.tabs button.active .pill{background:var(--accent-soft);color:var(--accent)}
-  .toolbar{position:sticky;top:var(--hdr,104px);z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
-  .toolbar-in{max-width:980px;margin:0 auto;padding:10px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{all:unset;cursor:pointer;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--muted);font-weight:600}
-  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .toggle{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
-  .stats{margin-left:auto;font-size:13px;color:var(--muted);display:flex;gap:12px;align-items:center}
-  .stats b{color:var(--ink)}
-  .progress{height:4px;background:var(--line)}
-  .progress span{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
-  .btn{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
-  .btn:hover{border-color:#c8ccd3}
-  main{max-width:980px;margin:0 auto;padding:18px 18px 80px}
-  .intro{color:var(--muted);font-size:14px;margin:4px 0 16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;margin-bottom:14px}
-  .card.correct{border-color:var(--ok-line)}
-  .card.wrong{border-color:var(--bad-line)}
-  .qhead{display:flex;gap:10px;align-items:flex-start}
-  .num{flex:none;font-weight:700;color:var(--accent);min-width:34px;font-size:15px;padding-top:1px}
-  .qtext{font-weight:600;font-size:16px}
-  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-bottom:6px}
-  .b-T{background:#eef2ff;color:#4338ca}
-  .b-S{background:#fff7e6;color:#b45309}
-  .b-C{background:#ecfeff;color:#0e7490}
-  code{font-family:var(--mono);font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
-  pre{font-family:var(--mono);font-size:13.5px;background:#1e2128;color:#e6e9ef;padding:12px 14px;border-radius:10px;overflow-x:auto;margin:10px 0 4px;line-height:1.55}
-  pre .blank{background:#e8412f;color:#fff;border-radius:4px;padding:0 4px;font-weight:700}
-  .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0 44px}
-  @media (max-width:680px){.opts{grid-template-columns:1fr;margin-left:0}.stats{margin-left:0}}
-  .opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14.5px;transition:border-color .15s,background .15s}
-  .opt:hover:not([disabled]){border-color:var(--accent);background:#fffaf9}
-  .opt[disabled]{cursor:default}
-  .opt .letter{flex:none;width:22px;height:22px;border-radius:6px;background:var(--code-bg);color:var(--muted);font-weight:700;font-size:12px;display:grid;place-items:center;margin-top:1px}
-  .opt .otext{word-break:break-word}
-  .opt.is-correct{border-color:var(--ok);background:var(--ok-bg)}
-  .opt.is-correct .letter{background:var(--ok);color:#fff}
-  .opt.is-wrong{border-color:var(--bad);background:var(--bad-bg)}
-  .opt.is-wrong .letter{background:var(--bad);color:#fff}
-  .opt.dim{opacity:.55}
-  .opt code.full{background:none;padding:0;font-size:13.5px}
-  .explain{margin:12px 0 0 44px;padding:10px 14px;border-radius:10px;font-size:14px;border-left:4px solid}
-  @media (max-width:680px){.explain{margin-left:0}}
-  .explain.ok{background:var(--ok-bg);border-color:var(--ok)}
-  .explain.bad{background:var(--bad-bg);border-color:var(--bad)}
-  .explain strong{display:block;margin-bottom:2px}
-  .empty{text-align:center;color:var(--muted);padding:40px 0}
-  footer{text-align:center;color:var(--muted);font-size:12px;padding:0 0 30px}
-</style>
-</head>
-<body>
-<header class="top" id="hdr">
-  <div class="bar">
-    <div class="brand"><span class="dot"></span>Laravel Reviewer <small>300 questions · 3 topics</small></div>
-  </div>
-  <nav class="tabs" id="tabs"></nav>
-</header>
-<div class="toolbar" id="toolbar">
-  <div class="toolbar-in">
-    <div class="chips" id="chips"></div>
-    <label class="toggle"><input type="checkbox" id="hideAnswered"> Hide answered</label>
-    <div class="stats"><span id="stats" style="display:flex;gap:12px"></span><button class="btn" id="resetBtn" title="Clear your answers for this topic">Reset</button></div>
-  </div>
-  <div class="progress"><span id="prog"></span></div>
-</div>
-<main id="main"></main>
-<footer>Intervention questions target Intervention Image v3 (with intervention/image-laravel) unless marked “v2”. CRUD and REST API questions target Laravel 10–12.</footer>
+:root{--bg:#FBFCF8;--ink:#1B2A22;--soft:#5B6B61;--leaf:#1F6B47;--mango:#C98A0B;--panel:#EEF3EC;--line:#D5DED7;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121A16;--ink:#E6EEE8;--soft:#9DB0A4;--leaf:#5FC08F;--mango:#F2B940;--panel:#1B2620;--line:#2C3A32;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Bricolage Grotesque",system-ui,sans-serif}
+.wrap{display:grid;grid-template-columns:230px 1fr;max-width:1180px;margin:auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px;border-right:1px solid var(--line);font-size:14px}
+nav a{display:block;color:var(--soft);text-decoration:none;padding:3px 0}nav a:hover{color:var(--leaf)}
+main{padding:32px 40px 80px;max-width:820px}
+h1{font-size:2.6rem;line-height:1.05;font-weight:800;color:var(--leaf);margin:0 0 12px}
+h2{font-size:1.6rem;margin:56px 0 6px;border-top:3px solid var(--leaf);padding-top:14px}
+h3{font-size:1.05rem;margin:22px 0 4px;color:var(--mango)}
+code,pre{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.86em}
+code{background:var(--panel);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);padding:14px;border-radius:8px;overflow-x:auto;line-height:1.45}
+.file{color:var(--soft);font-size:.9rem}
+.ask{border-left:4px solid var(--mango);padding:8px 14px;background:var(--panel);margin:16px 0;border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl{overflow-x:auto}
+@media(max-width:800px){.wrap{display:block}nav{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:24px 18px}}
+</style></head><body><div class="wrap">
+<nav><strong>Pegay notes</strong>
+<a href="#big">The big picture</a><a href="#syntax">Syntax you must explain</a>
+<a href="#s0">S0 Foundation</a><a href="#b1">B1 Post / cancel listing</a><a href="#b2">B2 Available Now</a><a href="#b3">B3 Listing detail</a><a href="#b4">B4 Claim</a><a href="#b5">B5 Pickup code</a><a href="#b6">B6 Cancel claim, My Claims</a><a href="#b7">B7 Partners</a><a href="#b8">B8 Pickup settings</a><a href="#b9">B9 Auto-claim</a><a href="#b10">B10 Scheduler</a><a href="#b11">B11 No-shows</a><a href="#b12">B12 Polling</a><a href="#tie">How it all ties together</a></nav>
+<main>
+<h1>Pegay backend, explained for the defense</h1>
+<p>Pegay lets vendors post leftover food. Partner charities get first dibs, then anyone verified can claim it, and a 4-digit code proves the handover. These notes walk through each Dev B story file in the order it was built.</p>
 
-<script>
-const Q_INTERVENTION = [
-// ---------- TERMS ----------
-["T","What is Intervention Image?","","An open-source PHP library for reading, editing, and encoding images",["A built-in Laravel validation rule for image uploads","A JavaScript library for cropping images in the browser","A cloud service that hosts and serves images through a CDN"],"Intervention Image is a framework-agnostic PHP package for image manipulation. Laravel apps usually add it through the `intervention/image-laravel` integration package."],
-["T","In Intervention Image, what is a “driver”?","","The PHP image extension (GD or Imagick) that does the actual pixel processing",["The database connection where images are stored","The Laravel queue worker that processes uploads","The HTTP client used to download remote images"],"Intervention is an API layer on top of an image extension. You choose a driver (GD or Imagick) and Intervention translates your method calls into that extension's functions."],
-["T","What is GD?","","An image-processing extension that ships with most PHP installations",["A background daemon that renders graphics on a separate server","A Laravel package for building image galleries","A JavaScript canvas library"],"GD is the most widely available PHP image extension, which makes it the usual default driver for Intervention Image."],
-["T","What is Imagick?","","A PHP extension that wraps the ImageMagick library",["Laravel's built-in image facade","A browser plug-in for previewing images","A file-upload middleware"],"Imagick exposes ImageMagick to PHP. It supports more formats and often gives better quality than GD, but it must be installed separately."],
-["T","What does “aspect ratio” mean?","","The proportional relationship between an image's width and height",["The file size of an image compared to its dimensions","The number of colors an image contains","The ratio of compressed size to original size"],"A 1600×900 image has a 16:9 aspect ratio. Keeping it when resizing prevents stretching or squashing."],
-["T","What is a thumbnail?","","A small, reduced-size version of an image used for previews",["The first frame of a video file","An image's embedded copyright notice","A low-quality placeholder that is never shown to users"],"Thumbnails load quickly in lists and galleries. Intervention is often used to generate them on upload."],
-["T","What is EXIF data?","","Metadata stored in a photo, such as camera model, date taken, and orientation",["A compression format for photos","A Laravel table that stores image paths","An error log produced when an image fails to decode"],"Cameras and phones write EXIF data into JPEGs. The orientation tag is why some photos appear rotated unless you auto-orient them."],
-["T","What is a MIME type (media type)?","","A label such as `image/jpeg` that identifies a file's format",["The maximum allowed size of an upload","A PHP class that represents an image","The color profile of an image"],"Servers and browsers use the MIME type to decide how to handle a file. Laravel's `mimes` and `mimetypes` validation rules check it."],
-["T","In image editing, what is the “canvas”?","","The pixel area (width × height) that the image occupies",["The HTML `<canvas>` element only","A layer that stores EXIF data","The folder where processed images are saved"],"Changing the canvas size (for example with `resizeCanvas()`) adds or removes space around the content without scaling the content itself."],
-["T","What does “encoding” an image mean in Intervention Image?","","Converting the in-memory image into a file format such as JPEG, PNG, or WebP",["Encrypting the image so only logged-in users can view it","Reading an image file from disk","Adding a watermark to the image"],"Methods like `toJpeg()` and `toWebp()` encode the image and return an EncodedImage containing the binary file data."],
-["T","What does “decoding” an image mean?","","Turning input (a path, binary data, or an upload) into an image object you can edit",["Removing the watermark from an image","Converting an image to Base64 text","Compressing an image before saving"],"When you call `read()`, Intervention decodes the input into an image object that methods like `scale()` can work on."],
-["T","What is lossy compression?","","Compression that discards some image data to make the file smaller",["Compression that keeps every pixel exactly","Compression that only works on PNG files","A method that increases image resolution"],"JPEG and lossy WebP drop detail the eye is unlikely to notice. Lower quality values throw away more."],
-["T","What is lossless compression?","","Compression that shrinks the file without losing any pixel data",["Compression that removes metadata and colors","Compression that always produces smaller files than JPEG","A setting that disables compression"],"PNG is lossless: decoding it returns exactly the original pixels."],
-["T","What does the “quality” value control when encoding a JPEG or WebP?","","The trade-off between file size and visual fidelity (higher = better looking, larger file)",["The image's width and height","How many colors the image may use","The DPI written into the file"],"Quality usually ranges from 0 to 100. Around 70–85 is a common balance for web images."],
-["T","What is “upsizing” (upscaling)?","","Enlarging an image beyond its original pixel dimensions",["Uploading an image to a larger server","Increasing the JPEG quality value","Converting a PNG to a JPEG"],"Upscaling cannot invent detail, so the result looks blurry or pixelated. Methods like `scaleDown()` avoid it."],
-["T","What is a watermark?","","A logo or text overlaid on an image to mark ownership or source",["A hidden checksum that validates the file","A blur effect applied to the edges","Metadata recording who uploaded the image"],"In Intervention v3 you place a watermark image with `place()`, often semi-transparent and anchored to a corner."],
-["T","What is cropping?","","Cutting out a rectangular region of an image and discarding the rest",["Shrinking the whole image proportionally","Changing an image's file format","Removing EXIF data"],"Unlike resizing, cropping does not scale pixels. It just keeps the selected area."],
-["T","What is WebP?","","A modern image format that supports lossy and lossless compression plus transparency",["A Laravel package for web images","A PHP function that downloads images","An HTML attribute for responsive images"],"WebP files are usually much smaller than equivalent JPEGs or PNGs, which makes them popular for web delivery."],
-["T","What is an alpha channel?","","The part of an image that stores transparency for each pixel",["The first frame of an animated GIF","The brightest color in an image","A color profile used for printing"],"PNG, WebP, and GIF can store transparency. JPEG has no alpha channel, so transparent areas get filled with a solid color."],
-["T","What is a data URI?","","A string like `data:image/png;base64,...` that embeds file data directly in HTML or CSS",["A URL that points to a database record","A route that returns image metadata","A link to an image on a CDN"],"In v3, an EncodedImage can be turned into a data URI with `toDataUri()`, useful for inline previews."],
-["T","In Laravel, what is a facade (like `Image`)?","","A static-looking interface to an object resolved from the service container",["A Blade component that displays an image","A database view","A middleware that validates uploads"],"Facades let you write `Image::read(...)` while Laravel resolves the configured image manager behind the scenes."],
-["T","What does a greyscale image contain?","","Only shades of gray, with no color information",["Only black and white pixels with nothing in between","Colors stored in the CMYK color space","Transparent pixels only"],"Greyscale keeps brightness but removes hue and saturation. Intervention's `greyscale()` converts an image this way."],
-["T","What is the “storage link” in Laravel?","","A symbolic link from `public/storage` to `storage/app/public` so stored files are web-accessible",["A database relation between images and users","A signed URL for private files","A CDN configuration file"],"Run `php artisan storage:link` once. After that, files saved to the `public` disk can be reached at `/storage/...`."],
-["T","What is `UploadedFile` in Laravel?","","The class representing a file submitted through an HTTP request",["Intervention's class for edited images","A migration that creates an uploads table","A Blade directive for file inputs"],"`$request->file('photo')` returns an `UploadedFile`. Intervention v3 can read it directly because it extends `SplFileInfo`."],
-["T","What is `ImageManager` in Intervention Image v3?","","The main entry class that holds the driver and reads or creates image objects",["A Laravel model that stores image records","A middleware that resizes images automatically","A config file for image paths"],"You build it with a driver (`new ImageManager(new Driver())`), then call `read()` or `create()` on it."],
-["T","What is an `EncodedImage` in v3?","","The result of encoding: an object holding the file's binary data and its media type",["An image that has been encrypted","An image stored in the database","A Base64 string only"],"Calling `toJpeg()` returns an EncodedImage. You can save it, cast it to a string, or turn it into a data URI."],
-["T","What is method chaining?","","Calling several methods in one expression because each returns the object, e.g. `$img->scale(300)->greyscale()`",["Running methods on a background queue","Linking two images together side by side","Listing methods inside a config array"],"Intervention's modifiers return the image instance, so edits can be chained into a readable pipeline."],
-["T","In `place()`, what are the “offset” values?","","Distances in pixels that shift the placed element away from its anchor position",["The opacity of the watermark","The rotation angle of the watermark","The JPEG quality of the result"],"`place('logo.png', 'bottom-right', 10, 10)` puts the logo 10px in from the bottom-right corner."],
+<h2 id="big">The big picture: a listing’s life</h2>
+<pre>posted ─► priority (partners only) ─priority_ends_at─► public ─pickup_end─► expired
+              │                                        │
+              └──────────── claim (B4/B9) ─────────────┴─► claimed ─code/confirm (B5)─► picked_up
+                                    cancel/decline (B6/B4) ──► back to priority or public
+                                    vendor cancels anywhere (B1) ──► cancelled</pre>
+<p>Every request follows the same layered path, and you should be able to name each layer:</p>
+<pre>Route (URL + middleware) → FormRequest (validation) → Controller (thin)
+  → Action (business rules, DB transaction) → Resource (JSON shape) → { data, server_time }</pre>
 
-// ---------- FILL IN THE BLANK ----------
-["S","Install the core Intervention Image package with Composer.","composer require intervention/____","image",["intervention-image","images","picture"],"The core package is `intervention/image`. The Laravel integration is a separate package, `intervention/image-laravel`."],
-["S","Install the official Laravel integration for Intervention Image v3.","composer require intervention/____","image-laravel",["laravel-image","image-bridge","image-facade"],"`intervention/image-laravel` provides the service provider, the `Image` facade, and a publishable `config/image.php`."],
-["S","Import the main manager class.","use Intervention\\Image\\____;\n\n$manager = new ImageManager(new Driver());","ImageManager",["Image","Manager","ImageFactory"],"`Intervention\\Image\\ImageManager` is the v3 entry point for reading and creating images."],
-["S","Import the GD driver.","use Intervention\\Image\\Drivers\\____\\Driver;","Gd",["GD2","Native","Php"],"v3 drivers live under `Intervention\\Image\\Drivers\\Gd\\Driver` and `Intervention\\Image\\Drivers\\Imagick\\Driver`."],
-["S","Create a GD-based manager with the static shortcut.","$manager = ImageManager::____();","gd",["make","useGd","driver"],"`ImageManager::gd()` and `ImageManager::imagick()` are v3 shortcuts that build a manager with that driver."],
-["S","Read an image from a file path (v3).","$image = $manager->____('images/photo.jpg');","read",["make","open","load"],"v3 uses `read()`. `make()` was the v2 method name."],
-["S","Create a blank 640×480 image (v3).","$image = $manager->____(640, 480);","create",["canvas","blank","make"],"`create()` returns an empty image of the given size. In v2 this was `Image::canvas()`."],
-["S","Resize to fit 300×200 while keeping the aspect ratio.","$image->____(300, 200);","scale",["resize","stretch","crop"],"`scale()` keeps proportions. `resize()` forces exact dimensions and can distort the image."],
-["S","Scale proportionally using only a height of 300px.","$image->scale(____: 300);","height",["h","y","size"],"PHP 8 named arguments let you pass just one dimension: `scale(height: 300)` or `scale(width: 300)`."],
-["S","Resize and crop so the result exactly fills 300×300 (great for avatars).","$image->____(300, 300);","cover",["fit","contain","fill"],"`cover()` scales then crops to fill the box. It replaces v2's `fit()`."],
-["S","Shrink to a max width of 800px, but never enlarge smaller images.","$image->____(width: 800);","scaleDown",["scale","resize","shrink"],"`scaleDown()` only reduces size, which prevents blurry upscaled results."],
-["S","Fit the whole image inside 800×800 without upscaling, filling leftover space with white.","$image->____(800, 800, 'ffffff');","pad",["cover","crop","resize"],"`pad()` keeps the entire image visible and fills the remaining area with the background color. (`contain()` does the same but may upscale.)"],
-["S","Change the canvas size without scaling the content.","$image->____(1000, 1000, 'ff0000', 'center');","resizeCanvas",["resize","pad","canvas"],"`resizeCanvas()` adds or trims space around the content, filling new space with the given color."],
-["S","Save the image to disk.","$image->____('images/output.jpg');","save",["store","write","put"],"`save()` writes the file. The format is chosen from the file extension."],
-["S","Save with a specific JPEG quality.","$image->save('images/output.jpg', ____: 80);","quality",["level","compression","q"],"Named argument `quality` is passed to the encoder that `save()` picks from the extension."],
-["S","Encode the image as JPEG with quality 75.","$encoded = $image->____(75);","toJpeg",["encode","jpeg","asJpg"],"`toJpeg()`, `toPng()`, `toWebp()`, `toGif()` and others return an EncodedImage."],
-["S","Get the raw binary data from an EncodedImage.","$binary = $encoded->____();","toString",["getContents","raw","stream"],"`toString()` returns the encoded bytes. Casting with `(string) $encoded` does the same."],
-["S","Turn an EncodedImage into a data URI for an `<img>` src.","$src = $encoded->____();","toDataUri",["toBase64Url","dataUrl","uri"],"`toDataUri()` returns `data:image/...;base64,...`, which can be used directly in HTML."],
-["S","Encode based on a file extension.","$encoded = $image->____('webp', quality: 70);","encodeByExtension",["encodeAs","toFormat","convert"],"`encodeByExtension()` picks the matching encoder. There's also `encodeByMediaType('image/webp')`."],
-["S","Convert the image to greyscale.","$image->____();","greyscale",["blackWhite","mono","desaturateAll"],"`greyscale()` removes color while keeping brightness."],
-["S","Apply a blur with strength 15.","$image->____(15);","blur",["soften","smooth","gaussian"],"`blur()` takes an amount, typically 0–100. Higher values blur more."],
-["S","Increase brightness by 35.","$image->____(35);","brightness",["light","exposure","lighten"],"`brightness()` takes a level from -100 to 100. Negative values darken."],
-["S","Auto-rotate a phone photo using its EXIF orientation.","$image->____();","orient",["autoRotate","fixExif","straighten"],"`orient()` reads the EXIF orientation tag and rotates the pixels to match. The `autoOrientation` config option does this automatically on read."],
-["S","Add a watermark image in v3.","$image->____('images/logo.png', 'bottom-right', 10, 10);","place",["insert","overlay","stamp"],"v3 uses `place()`. In v2 the same job was done by `insert()`."],
-["S","Anchor the watermark to the bottom-right corner.","$image->place('logo.png', '____', 10, 10);","bottom-right",["lower-right corner","BR","corner:bottom-right"],"Positions are strings like `top-left`, `top`, `center`, `bottom-right`."],
-["S","Type-hint the font callback when adding text (v3).","use Intervention\\Image\\Typography\\FontFactory;\n\n$image->text('Hello', 120, 100, function (____ $font) {\n    $font->size(42);\n});","FontFactory",["Font","TextStyle","Typography"],"In v3 the text callback receives a `FontFactory` used to set filename, size, color, and alignment."],
-["S","Set the font size inside the text callback.","$font->____(42);","size",["fontSize","pt","scale"],"`size()` sets the font size. With GD you need a TTF `filename()` for custom sizes to apply."],
-["S","Use a custom TrueType font file.","$font->____(public_path('fonts/Roboto.ttf'));","filename",["family","path","load"],"`filename()` points to a .ttf/.otf file. Without one, GD falls back to a small built-in bitmap font."],
-["S","Get the image width in pixels.","$w = $image->____();","width",["getWidth","x","sizeX"],"`width()` and `height()` return pixel dimensions. `size()` returns both as a Size object."],
-["S","Read the color of the pixel at (10, 10).","$color = $image->____(10, 10);","pickColor",["getPixel","colorAt","sample"],"`pickColor()` returns a Color object you can convert with methods like `toHex()`."],
-["S","Draw a filled rectangle starting at (10, 10).","$image->____(10, 10, function ($rectangle) {\n    $rectangle->size(180, 125);\n    $rectangle->background('orange');\n});","drawRectangle",["rectangle","addBox","fillRect"],"v3 drawing methods are named `drawRectangle()`, `drawEllipse()`, `drawCircle()`, `drawLine()`, and `drawPolygon()`."],
-["S","Import the Laravel facade (intervention/image-laravel).","use Intervention\\Image\\Laravel\\Facades\\____;","Image",["Intervention","ImageFacade","Manager"],"The full class is `Intervention\\Image\\Laravel\\Facades\\Image`."],
-["S","Read an uploaded file through the facade.","$image = Image::____($request->file('photo'));","read",["make","upload","fromRequest"],"`read()` accepts an `UploadedFile` directly, as well as paths, binary data, and data URIs."],
-["S","Publish the Intervention config file.","php artisan vendor:publish --provider=\"Intervention\\Image\\Laravel\\____\"","ServiceProvider",["ImageServiceProvider","Provider","ConfigProvider"],"This creates `config/image.php`, where you choose the driver and options. (v2 used `Intervention\\Image\\ImageServiceProvider`.)"],
-["S","Store encoded image data on the public disk.","Storage::disk('public')->____('photos/a.jpg', (string) $image->toJpeg(80));","put",["save","store","upload"],"`put()` writes contents to a path on the disk. Casting the EncodedImage to string gives the bytes."],
-["S","Validate that the upload is an image of at most 2 MB.","'photo' => 'required|____|max:2048',","image",["picture","file:image","is_image"],"The `image` rule accepts common image types (jpg, png, gif, bmp, webp). `max:2048` is in kilobytes."],
-["S","A form that uploads files needs this attribute value.","<form method=\"POST\" action=\"/photos\" enctype=\"____\">","multipart/form-data",["application/json","text/plain","image/*"],"Without `multipart/form-data`, the browser sends only the file name, not the file itself."],
-["S","Make files on the public disk reachable from the browser.","php artisan ____","storage:link",["storage:public","link:storage","public:link"],"This creates the `public/storage` symlink pointing to `storage/app/public`."],
-["S","Intervention v2: open an image with the facade.","$img = Image::____('photo.jpg');","make",["read","open","load"],"v2 used `Image::make()`. v3 renamed it to `read()`."],
-["S","Intervention v2: resize to 300px wide and keep proportions.","$img->resize(300, null, function ($constraint) {\n    $constraint->____();\n});","aspectRatio",["keepRatio","proportional","scale"],"In v2 you passed a constraint callback. v3 replaces this pattern with `scale()`."],
+<h2 id="syntax">Syntax you must be able to explain</h2>
+<h3>Route groups and middleware</h3>
+<pre>Route::middleware(['auth:sanctum', 'role:vendor'])->prefix('vendor')->group(function () {
+    Route::post('listings', [VendorListingController::class, 'store'])->middleware('verified');
+});</pre>
+<p><code>auth:sanctum</code> needs a valid token (else 401). <code>role:vendor</code> checks the role (else 403). <code>verified</code> checks <code>verification_status</code>. Middleware runs before the controller, in order.</p>
+<h3>Actions</h3>
+<p>Plain classes like <code>PostListing</code> or <code>ClaimListing</code> with a <code>handle()</code> method. They hold the rules so B9 can reuse B4’s claim logic instead of copying it.</p>
+<h3>Transactions and row locks</h3>
+<pre>DB::transaction(function () use ($id) {
+    $listing = Listing::whereKey($id)->lockForUpdate()->first();
+    // checks, then writes
+});</pre>
+<p>A transaction is all-or-nothing. <code>lockForUpdate()</code> makes a second request on the same row wait until the first commits. Lock order is always listing first, then claim, so two actions never deadlock.</p>
+<h3>forceFill and mass assignment</h3>
+<p><code>$listing->forceFill(['listing_status' => …])</code> sets fields that are deliberately not in <code>$fillable</code>, so a user can’t set their own status or verification through a form.</p>
+<h3>Enums and casts</h3>
+<p><code>ListingStatus</code>, <code>ClaimStatus</code>, <code>VerificationStatus</code> are PHP enums. Model casts turn the DB string into an enum, e.g. <code>pick_up_mode → PickUpMode</code>, <code>pickup_days → array</code>.</p>
+<h3>API Resources</h3>
+<p><code>ListingResource</code>, <code>VendorListingResource</code>, <code>VendorClaimResource</code> convert models into JSON and rename <code>id</code> to <code>listing_id</code> etc. Only vendor resources ever include <code>pickup_code</code>.</p>
+<h3>Scheduler and commands</h3>
+<pre>Schedule::command('pegay:expire-holds')->everyMinute()->withoutOverlapping();</pre>
+<p>Runs a console command each minute. <code>withoutOverlapping()</code> skips a run if the last one is still busy.</p>
 
-// ---------- CONCEPTS ----------
-["C","What is the key difference between `resize(300, 200)` and `scale(300, 200)` in v3?","","`resize()` forces the exact size and may distort; `scale()` keeps the aspect ratio",["`resize()` keeps the aspect ratio; `scale()` distorts","They are aliases and behave the same","`scale()` crops the image; `resize()` pads it"],"Use `scale()` for proportional resizing and `resize()` only when exact dimensions matter more than proportions."],
-["C","What does `cover(300, 300)` do to a 1200×800 photo?","","Scales it down and crops the overflow so the result is exactly 300×300",["Shrinks it to 300×200 and leaves it at that size","Pads it to 300×300 with a background color","Stretches it to 300×300 without cropping"],"`cover()` fills the target box completely, cropping whatever doesn't fit, which makes it ideal for square avatars."],
-["C","When should you use `pad()` or `contain()` instead of `cover()`?","","When the whole image must stay visible, even if that leaves empty borders",["When you want the image cropped to fill the box","When you need to rotate the image","When converting to WebP"],"`pad()`/`contain()` never cut anything off. They fill leftover space with a background color."],
-["C","Why use `scaleDown()` instead of `scale()` when making web-sized images from uploads?","","It never enlarges small images, so they don't become blurry",["It produces smaller file sizes than any other method","It also converts the image to WebP","It crops the image to a square"],"If a user uploads a 400px image and you target 800px, `scaleDown()` leaves it at 400px instead of upscaling."],
-["C","In v3, which method replaces v2's `Image::make()`?","","`read()`",["`open()`","`load()`","`create()`"],"`read()` decodes existing input. `create()` is for making a new blank image."],
-["C","In v3, which method replaces v2's `fit()`?","","`cover()`",["`contain()`","`scale()`","`crop()`"],"v2's `fit()` resized and cropped to fill. v3 calls that `cover()`."],
-["C","In v3, which method replaces v2's `insert()` for watermarks?","","`place()`",["`overlay()`","`merge()`","`stamp()`"],"`place($element, $position, $offsetX, $offsetY, $opacity)` adds one image on top of another."],
-["C","What is the minimum PHP version for Intervention Image v3?","","PHP 8.1",["PHP 7.2","PHP 7.4","PHP 8.3"],"v3 relies on modern PHP features like named arguments and enums, so it requires PHP 8.1 or later."],
-["C","You save a PNG logo with a transparent background as JPEG. What happens to the transparency?","","It's lost, because JPEG has no alpha channel",["It's kept exactly","JPEG converts it into a separate mask file","The save fails with an exception"],"Use PNG or WebP when you need transparency."],
-["C","What decides the output format when you call `$image->save('uploads/pic.webp')`?","","The file extension in the path",["The format of the original upload","The driver setting in config","It always saves as JPEG"],"`save()` picks the encoder from the extension, so `.webp` saves WebP even if the source was a JPEG."],
-["C","What typically happens if `read()` is given a file that isn't a valid image?","","It throws a decoder exception",["It returns null silently","It creates a blank image instead","It saves an error image to disk"],"Catch `Intervention\\Image\\Exceptions\\DecoderException`, and validate uploads first so this rarely happens."],
-["C","Why cast the EncodedImage to string in `Storage::put($path, (string) $image->toJpeg())`?","","`put()` expects file contents, and casting gives the raw encoded bytes",["It converts the image to Base64","It's required to trigger the resize","It compresses the image further"],"EncodedImage implements `__toString()`, returning the binary data that Storage writes to disk."],
-["C","Why validate uploads (`image`, `mimes`, `max`) before passing them to Intervention?","","To reject non-images and oversized files before spending memory and CPU on them",["Because Intervention can't read files without validation","Validation is what resizes the image","So that the EXIF data gets removed"],"Validation is your first line of defense. Intervention should only process files you've already accepted."],
-["C","In Laravel validation, what unit is `max:2048` in for a file?","","Kilobytes (so about 2 MB)",["Bytes","Megabytes","Pixels"],"For files, `max` and `min` are measured in kilobytes."],
-["C","A user uploads a 6000×4000 photo and processing crashes with a memory error. Why?","","Image editing decodes every pixel into memory, which can exceed PHP's `memory_limit`",["Intervention cannot open JPEGs larger than 5 MB","The storage disk is full","The CSRF token expired"],"Uncompressed, 24 million pixels at 4 bytes each is about 96 MB. Limit dimensions or raise the memory limit."],
-["C","Why process large or many images in a queued job instead of in the controller?","","So the user gets a fast response while heavy processing runs in the background",["Because Intervention only works inside jobs","Queued jobs make images higher quality","Controllers can't access the storage disk"],"Dispatching a job keeps requests snappy and prevents timeouts when generating several sizes."],
-["C","Why do some phone photos appear sideways after upload unless you fix them?","","The camera stores orientation in EXIF instead of rotating the pixels",["The browser rotates JPEGs at random","GD always rotates images by 90°","The upload was corrupted"],"Calling `orient()` (or keeping `autoOrientation` enabled) applies the EXIF rotation to the pixels."],
-["C","Does the `quality` setting affect PNG output the way it does JPEG?","","No, PNG is lossless, so quality doesn't trade away detail the way it does for JPEG",["Yes, lower quality makes PNGs blurry","Yes, PNG quality controls transparency","PNGs can't be saved with Intervention"],"Quality matters for lossy formats like JPEG, WebP, and AVIF."],
-["C","Why is WebP a popular choice for images generated for websites?","","It usually gives smaller files at similar visual quality and supports transparency",["It's the only format browsers can display","It stores images as vector graphics","It doesn't need encoding"],"Smaller images mean faster pages and less bandwidth."],
-["C","Which is generally true when comparing GD and Imagick?","","GD is more widely available; Imagick supports more formats and often gives higher quality",["GD supports more formats than Imagick","Imagick ships with every PHP install","They produce identical output and have identical requirements"],"Pick Imagick when you need its features and can install it. GD is the safe default."],
-["C","In v3, image objects are mutable. What's the consequence when you make several sizes from one original?","","Each modifier changes the same object, so `clone` the original before each variant",["Each modifier automatically returns a fresh copy","You must re-upload the file for each size","Mutable images can't be saved"],"Example: `$thumb = (clone $image)->cover(150, 150);` leaves `$image` untouched for the next size."],
-["C","In `$image->crop(300, 200, 25, 25)`, what do the last two arguments mean?","","The x and y offset where the crop area starts",["The width and height of the result","The rotation angle and quality","The background color and opacity"],"`crop(width, height, offsetX, offsetY)` cuts a 300×200 region starting 25px from the left and top."],
-["C","Where is the origin (0, 0) for coordinates in Intervention Image?","","The top-left corner",["The center of the image","The bottom-left corner","The bottom-right corner"],"X grows to the right and Y grows downward, the standard for raster images."],
-["C","What does the fifth argument in `$image->place('logo.png', 'bottom-right', 10, 10, 50)` control?","","The watermark's opacity (50%)",["The watermark's width in pixels","The rotation angle","The output quality"],"Opacity runs from 0 (invisible) to 100 (fully opaque)."],
-["C","Why shouldn't you save uploads using the client's original filename?","","It can collide with existing files or contain unsafe characters, so generate a unique name instead",["Laravel blocks original filenames by default","Original filenames make images larger","Intervention cannot read files with names"],"Use `$file->hashName()` or a UUID to get unique, safe names."],
-["C","What should you store in the database for an uploaded image?","","The file path (or name) on the storage disk",["The full binary image data in a VARCHAR column","The Intervention image object","Only the image's width"],"Keep files on disk or object storage and store their path, then build URLs with `Storage::url($path)`."],
-["C","When a user replaces their profile photo, what should the update logic also do?","","Delete the old file from storage so orphaned images don't pile up",["Keep both files and rename the old one","Store the old file in the session","Nothing, since Laravel deletes old files automatically"],"Call `Storage::disk('public')->delete($oldPath)` after saving the new one."],
-["C","Does the order of operations matter: watermark first then `scale()`, or `scale()` then watermark?","","Yes. Scale first, then watermark, so the logo keeps its intended size",["No, the result is identical either way","Yes, but only for PNG files","Watermarks must always be applied before reading"],"Scaling after placing the logo shrinks the logo along with the photo."],
-["C","Which inputs can v3's `read()` accept?","","File paths, binary strings, data URIs/Base64, and file objects like `UploadedFile`",["Only absolute file paths","Only URLs","Only Laravel UploadedFile objects"],"v3 detects the input type and picks the right decoder automatically."],
-["C","What do you need to do to return a processed image directly as an HTTP response?","","Send the encoded bytes with the correct `Content-Type` header",["Return the image object and Laravel converts it","Save it to the database first","Wrap it in a Blade view"],"Example: `response((string) $encoded)->header('Content-Type', $encoded->mimetype());`"],
-["C","What does the `autoOrientation` option in `config/image.php` do?","","Automatically applies EXIF orientation when images are read",["Rotates every image by 90°","Detects faces and centers them","Chooses between portrait and landscape crops"],"With it enabled (the default), you usually don't need to call `orient()` yourself."],
-["C","When adding text with the GD driver, why should you set a TTF font with `filename()`?","","Without it, GD uses a small built-in font and custom sizes won't apply",["Text cannot be drawn at all without a font file","It makes the text bold automatically","TTF files make the image smaller"],"A TrueType font gives you proper sizing, angles, and better-looking text."]
-];
+<h2 id="s0">S0 Foundation</h2><p class="file">SPRINT0_HANDOFF.md</p>
+<p>Shared groundwork: 6 migrations (users verification, <code>vendor_charity_links</code>, <code>listings</code>, <code>claims</code>, <code>follows</code>, notifications), enums, models with relationships, factories with states like <code>User::factory()->vendor()</code>, seeders matching the frontend demo accounts, and the route split so Dev A and Dev B each own their own route files.</p>
+<p>Key rules: one <code>verification_status</code> field, only <code>users.is_active</code> for active state, DB uses <code>id</code> but the API uses <code>listing_id</code>, the server creates the pickup code, the vendor accepts each claim.</p>
+<div class="ask">Why split routes into files? So two developers never edit the same file and merge conflicts stay rare.</div>
 
-const Q_CRUD = [
-// ---------- TERMS ----------
-["T","What does CRUD stand for?","","Create, Read, Update, Delete",["Create, Retrieve, Upload, Deploy","Connect, Request, Update, Disconnect","Copy, Read, Undo, Delete"],"CRUD names the four basic operations on stored data. Most admin panels and forms are built around them."],
-["T","What is Eloquent?","","Laravel's ORM, which maps database tables to PHP model classes",["Laravel's template engine","A JavaScript framework bundled with Laravel","Laravel's command-line tool"],"With Eloquent you write `Post::find(1)` instead of raw SQL."],
-["T","What is a Laravel model?","","A class that represents a database table and its rows",["A Blade file that displays data","A route definition","A migration file"],"A `Post` model maps to the `posts` table by default. Each instance is one row."],
-["T","What is a migration?","","A PHP file that defines database schema changes in code, like version control for your database",["A command that moves your app to a new server","A Blade layout","A backup of your database"],"Migrations let every team member build the same schema with `php artisan migrate`."],
-["T","What is a seeder?","","A class that inserts initial or sample data into the database",["A class that validates form input","A tool that generates migrations","A middleware that checks sessions"],"Run seeders with `php artisan db:seed` to fill tables with starter data."],
-["T","What is a model factory?","","A class that defines how to generate fake model data for testing and seeding",["A class that creates new models via Artisan","A design pattern for controllers","A config file for database connections"],"`Post::factory()->count(50)->create()` uses the factory's definition plus Faker to make 50 rows."],
-["T","What is a controller?","","A class that handles incoming requests and returns responses",["A database table that stores routes","A Blade directive","A JavaScript event handler"],"Controllers group request-handling logic, for example all actions for posts in `PostController`."],
-["T","What is a resource controller?","","A controller with the seven standard CRUD actions: index, create, store, show, edit, update, destroy",["A controller that only serves files","A controller that handles API authentication","A controller generated for each database column"],"Generate one with `php artisan make:controller PostController --resource`."],
-["T","What is route model binding?","","Laravel automatically fetching a model from a route parameter, like `{post}` → `Post $post`",["Linking a route to a migration","Binding a Blade view to a route name","Storing routes in the database"],"If no record matches, Laravel returns a 404 automatically."],
-["T","What is mass assignment?","","Setting many model attributes at once from an array, e.g. `Post::create($data)`",["Updating many database rows in one query","Assigning many routes to one controller","Running all migrations at once"],"Because it is risky with user input, Laravel requires you to whitelist fields with `$fillable` (or use `$guarded`)."],
-["T","What is the `$fillable` property?","","A whitelist of model attributes that may be mass-assigned",["A list of columns that cannot be null","A list of required form fields","A list of attributes hidden from JSON"],"Only attributes listed in `$fillable` are set by `create()` or `update()` with an array."],
-["T","What is the `$guarded` property?","","A blacklist of attributes that may NOT be mass-assigned",["A list of attributes that require login","A list of encrypted columns","A list of indexed columns"],"`protected $guarded = [];` means nothing is guarded, so use it carefully."],
-["T","What is CSRF?","","Cross-Site Request Forgery: tricking a logged-in user's browser into submitting a request",["Cross-Server Resource Fetching","Client-Side Rendering Framework","Cached Session Request Format"],"Laravel blocks it by requiring a token in forms, added with `@csrf`."],
-["T","What is method spoofing in Laravel forms?","","Sending a hidden `_method` field so a POST form is treated as PUT, PATCH, or DELETE",["Faking another user's session","Renaming controller methods","Calling a private method from a route"],"HTML forms only support GET and POST, so `@method('PUT')` adds `<input type=\"hidden\" name=\"_method\" value=\"PUT\">`."],
-["T","What is Blade?","","Laravel's templating engine for building views",["Laravel's ORM","A CSS framework","A testing tool"],"Blade files end in `.blade.php` and support directives like `@foreach`, `@if`, and `{{ }}` output."],
-["T","What is validation?","","Checking that incoming data meets rules before using or saving it",["Encrypting form data","Formatting dates for display","Checking that a route exists"],"Laravel validation rules like `required|max:255` reject bad input and send error messages back."],
-["T","What is a flash message?","","Session data that's available only for the next request, often used for success notices",["A message sent by SMS","A browser alert box","An error logged to a file"],"`redirect()->with('success', 'Saved!')` flashes a message that disappears after one page load."],
-["T","What is pagination?","","Splitting a large result set into pages",["Numbering lines in a Blade file","Sorting records alphabetically","Caching database queries"],"`Post::paginate(10)` returns 10 rows per page plus the info needed for page links."],
-["T","What is a soft delete?","","Marking a record as deleted with a `deleted_at` timestamp instead of removing it",["Deleting a record after a confirmation","Deleting only the record's files","Deleting a record from cache only"],"Soft-deleted rows are hidden from normal queries but can be restored."],
-["T","What is a primary key?","","A column that uniquely identifies each row in a table",["The first column in any table","A password for the database","A column that links to another table"],"Laravel models assume a primary key named `id` by default."],
-["T","What is a foreign key?","","A column that references the primary key of another table",["A key used to encrypt data","A unique column in the same table","A column imported from another database"],"`user_id` in `posts` referencing `users.id` is a foreign key."],
-["T","What is the Query Builder?","","Laravel's fluent interface for building SQL queries, e.g. `DB::table('posts')->where(...)`",["A GUI tool for designing tables","A Blade directive for loops","A package for generating migrations"],"It's lower-level than Eloquent and returns plain objects instead of models."],
-["T","What is Artisan?","","Laravel's command-line interface",["Laravel's ORM","Laravel's template engine","A hosting service"],"Commands like `php artisan make:model` and `php artisan migrate` run through Artisan."],
-["T","What is middleware?","","Code that runs before or after a request reaches a route, like checking authentication",["A layer between the database and the disk","A frontend framework","A type of migration"],"`auth` middleware redirects guests to the login page before they reach protected routes."],
-["T","What is a Form Request?","","A dedicated request class that holds validation and authorization logic",["An HTML form built with Blade","A JavaScript fetch call","A database table for submitted forms"],"`php artisan make:request StorePostRequest` keeps validation out of the controller."],
-["T","What is a named route?","","A route given a name so URLs can be generated with `route('name')`",["A route that includes a user's name","A route defined in `.env`","A route with no parameters"],"If the URL changes later, links using `route('posts.index')` still work."],
-["T","What is the `.env` file?","","A file holding environment-specific settings like database credentials",["The main route file","A Blade layout","A list of installed packages"],"Keep `.env` out of version control because it contains secrets."],
-["T","What is eager loading?","","Loading related models up front with `with()` to avoid extra queries",["Loading a page before the user clicks","Running migrations automatically","Caching the whole database"],"`Post::with('user')->get()` runs 2 queries instead of 1 + N."],
+<h2 id="b1">B1 Post and cancel a listing</h2><p class="file">B1_Pegay_Vendor_Listing_Controllers.md · VendorListingController, PostListing, CancelListings</p>
+<p><code>POST /vendor/listings</code> validates the form, then <code>PostListing</code> picks the first stage: if the vendor has active approved partners the listing starts as <code>priority</code> (default window 30 min, capped at <code>pickup_end</code>), otherwise <code>public</code>. Photos go to the public disk.</p>
+<p><code>POST /vendor/listings/cancel</code> locks the vendor’s own active listings, cancels them and their open claims, and silently skips anything else so it never reveals another vendor’s listing.</p>
+<div class="ask">Why can an unverified vendor still cancel? So a vendor whose verification was revoked can still pull their food.</div>
 
-// ---------- FILL IN THE BLANK ----------
-["S","Create a model together with its migration.","php artisan make:____ Post -m","model",["table","migration","eloquent"],"`-m` also creates the migration. `-mcr` would add a resource controller too."],
-["S","Generate a controller with all seven CRUD methods.","php artisan make:controller PostController --____","resource",["crud","all","full"],"`--resource` creates index, create, store, show, edit, update, and destroy."],
-["S","Register all seven CRUD routes at once.","Route::____('posts', PostController::class);","resource",["crud","controller","all"],"`Route::resource()` maps URLs and verbs to the resource controller's methods."],
-["S","Run pending migrations.","php artisan ____","migrate",["db:run","migrate:up","schema"],"`php artisan migrate` executes every migration that hasn't run yet."],
-["S","Type-hint the table parameter inside a migration.","Schema::create('posts', function (____ $table) {\n    $table->id();\n});","Blueprint",["Table","Schema","Builder"],"`Illuminate\\Database\\Schema\\Blueprint` provides column methods like `string()` and `text()`."],
-["S","Add a column for long post content.","$table->string('title');\n$table->____('body');","text",["longString","varchar","paragraph"],"`string()` is a VARCHAR (255 by default). `text()` holds much longer content."],
-["S","Add `created_at` and `updated_at` columns.","$table->____();","timestamps",["dates","created","timeColumns"],"Eloquent fills these automatically when you create or update a model."],
-["S","Add a foreign key to users that deletes posts when the user is deleted.","$table->foreignId('user_id')->____()->cascadeOnDelete();","constrained",["references","foreign","linked"],"`constrained()` guesses the `users` table from the column name `user_id`."],
-["S","Allow mass assignment of title and body.","protected $____ = ['title', 'body'];","fillable",["guarded","allowed","columns"],"Only fields in `$fillable` can be set through `create()` or `update()` arrays."],
-["S","Insert a new post from validated data.","$post = Post::____($validated);","create",["insert","store","new"],"`create()` mass-assigns the array, saves the model, and returns it."],
-["S","Find a post by id or return a 404 automatically.","$post = Post::____($id);","findOrFail",["find","findOr404","getOrFail"],"`findOrFail()` throws `ModelNotFoundException`, which Laravel turns into a 404 page."],
-["S","Update an existing post with validated data.","$post->____($validated);","update",["save","edit","patch"],"`update()` mass-assigns the array and saves in one call."],
-["S","Delete a post.","$post->____();","delete",["remove","destroy","drop"],"`delete()` removes the row, or sets `deleted_at` if the model uses SoftDeletes."],
-["S","Add the CSRF token field inside a Blade form.","<form method=\"POST\" action=\"/posts\">\n    @____\n</form>","csrf",["token","csrf_field","secure"],"`@csrf` outputs a hidden `_token` input that Laravel verifies on POST, PUT, PATCH, and DELETE."],
-["S","Spoof the HTTP method for an edit form.","<form method=\"POST\" action=\"{{ route('posts.update', $post) }}\">\n    @csrf\n    @method('____')\n</form>","PUT",["POST","GET","EDIT"],"Resource routes expect PUT or PATCH for updates."],
-["S","Redirect with a flash message.","return redirect()->route('posts.index')\n    ->____('success', 'Post created!');","with",["flash","message","session"],"`with()` flashes data to the session for the next request."],
-["S","Validate the request inside a controller.","$validated = $request->____([\n    'title' => 'required|max:255',\n]);","validate",["check","rules","verify"],"If validation fails, Laravel redirects back with errors and old input automatically."],
-["S","Refill a form field after a failed validation.","<input name=\"title\" value=\"{{ ____('title') }}\">","old",["input","previous","last"],"`old()` reads the flashed input from the previous request."],
-["S","Show the validation error for a field.","@____('title')\n    <span class=\"text-red-600\">{{ $message }}</span>\n@enderror","error",["errors","invalid","if"],"`@error` checks for that field's error and exposes it as `$message`."],
-["S","Loop through posts in Blade.","@____ ($posts as $post)\n    <li>{{ $post->title }}</li>\n@endforeach","foreach",["for","each","loop"],"Blade's `@foreach` compiles to a PHP `foreach`."],
-["S","Get 10 posts per page, newest first.","$posts = Post::latest()->____(10);","paginate",["take","limit","page"],"`paginate()` reads the `?page=` query string and returns a paginator."],
-["S","Render pagination links in the view.","{{ $posts->____() }}","links",["pages","paginate","nav"],"`links()` outputs the page navigation HTML."],
-["S","Enable soft deletes on the model.","use Illuminate\\Database\\Eloquent\\SoftDeletes;\n\nclass Post extends Model\n{\n    use ____;\n}","SoftDeletes",["Trashable","SoftDelete","Deletes"],"The `SoftDeletes` trait makes `delete()` set `deleted_at` instead of removing the row."],
-["S","Add the `deleted_at` column in the migration.","$table->____();","softDeletes",["deletedAt","trash","softDelete"],"`softDeletes()` adds a nullable `deleted_at` timestamp."],
-["S","Include soft-deleted posts in a query.","Post::____()->get();","withTrashed",["withDeleted","all","includeTrashed"],"`onlyTrashed()` returns only deleted rows; `withTrashed()` returns both."],
-["S","Permanently remove a soft-deletable post.","$post->____();","forceDelete",["destroy","hardDelete","purge"],"`forceDelete()` actually deletes the row even when SoftDeletes is used."],
-["S","Use route model binding in the update method.","public function update(Request $request, ____ $post)\n{\n    // $post is already loaded\n}","Post",["int","Model","string"],"Type-hinting the model with a variable name matching `{post}` triggers automatic binding."],
-["S","Return a view with data.","return ____('posts.index', compact('posts'));","view",["render","blade","template"],"`view('posts.index')` loads `resources/views/posts/index.blade.php`."],
-["S","Search titles containing “laravel”.","Post::where('title', '____', '%laravel%')->get();","like",["contains","=","has"],"`LIKE` with `%` wildcards matches partial text."],
-["S","Create a Form Request class.","php artisan make:____ StorePostRequest","request",["validation","form","rule"],"The class is created in `app/Http/Requests`."],
-["S","Define validation rules in a Form Request.","public function ____(): array\n{\n    return ['title' => 'required|max:255'];\n}","rules",["validate","validation","constraints"],"Laravel calls `rules()` automatically before your controller method runs."],
-["S","Get only the validated fields from a Form Request.","Post::create($request->____());","validated",["all","safe","input"],"`validated()` returns only fields that passed the rules, which keeps extra inputs out."],
-["S","Undo the last batch of migrations.","php artisan migrate:____","rollback",["undo","reset","back"],"`rollback` runs the `down()` method of the latest batch."],
-["S","Drop all tables and re-run every migration.","php artisan migrate:____","fresh",["clean","new","rebuild"],"`migrate:fresh` is handy in development but destroys all data."],
-["S","Create 50 fake posts with a factory.","Post::factory()->____(50)->create();","count",["times","make","repeat"],"`count(50)` tells the factory how many models to create."],
-["S","Define a one-to-many relationship (a post has many comments).","public function comments()\n{\n    return $this->____(Comment::class);\n}","hasMany",["belongsTo","hasOne","many"],"`hasMany` expects a `post_id` column on the comments table."],
-["S","Eager load comments to avoid the N+1 problem.","$posts = Post::____('comments')->get();","with",["load","join","include"],"`with()` loads all related comments in one extra query."],
-["S","Require a unique email in the users table.","'email' => 'required|email|____:users,email',","unique",["distinct","exists","only"],"On update, ignore the current record: `Rule::unique('users')->ignore($user->id)`."],
-["S","Define a section in a child view.","@extends('layouts.app')\n\n@____('content')\n    <h1>Posts</h1>\n@endsection","section",["block","yield","slot"],"The layout prints this section where it calls `@yield('content')`."],
-["S","Print a section's content in the layout.","<main>\n    @____('content')\n</main>","yield",["section","include","show"],"`@yield` outputs whatever a child view puts in that section."],
-["S","Register only some resource routes.","Route::resource('photos', PhotoController::class)->____(['index', 'show']);","only",["just","include","with"],"`only()` limits the routes; `except()` removes specific ones."],
+<h2 id="b2">B2 Browse Available Now</h2><p class="file">B2_Browse_Available_Now.md · BrowseListings, ListingViewer, ListingResource</p>
+<p><code>GET /listings</code> returns live listings, paginated (15 default, 50 max), with search and sorting. <code>ListingViewer</code> answers “who is looking?” and decides whether a listing is locked:</p>
+<pre>return $listing->listing_status === ListingStatus::Priority
+    && $listing->priority_ends_at?->isFuture()
+    && ! $this->isPartnerOf($listing->vendor_id);</pre>
+<p>A locked listing comes back as a stub without vendor details. The <code>?-></code> null-safe operator returns null instead of crashing if the date is empty.</p>
+<div class="ask">Why two distance formulas? Tests use SQLite, which lacks trig functions. SQL sorts with simple arithmetic (cos computed in PHP), and the real distance is computed in PHP.</div>
 
-// ---------- CONCEPTS ----------
-["C","Which seven methods does a Laravel resource controller contain?","","index, create, store, show, edit, update, destroy",["list, add, save, view, change, patch, remove","get, post, put, patch, delete, head, options","index, new, insert, read, modify, save, delete"],"Each maps to a standard route, e.g. `store` ↔ `POST /posts`."],
-["C","What's the difference between `create` and `store` in a resource controller?","","`create` shows the form; `store` saves the submitted data",["`create` saves data; `store` shows the form","They do the same thing","`store` is only used for file uploads"],"`GET /posts/create` → create(); `POST /posts` → store()."],
-["C","What's the difference between `edit` and `update`?","","`edit` shows the pre-filled form; `update` saves the changes",["`edit` deletes the old record first","`update` shows the form; `edit` saves it","Both save data"],"`GET /posts/{post}/edit` → edit(); `PUT/PATCH /posts/{post}` → update()."],
-["C","Which HTTP method and URI does `store` use in `Route::resource('posts', ...)`?","","POST /posts",["GET /posts/store","PUT /posts","POST /posts/create"],"Creating a resource means POSTing to the collection URL."],
-["C","Which HTTP method and URI does `destroy` use?","","DELETE /posts/{post}",["GET /posts/{post}/delete","POST /posts/destroy","PUT /posts/{post}"],"Deleting targets one specific resource with the DELETE verb."],
-["C","Why does Laravel need `@method('PUT')` in an edit form?","","HTML forms can only send GET or POST",["PUT is faster than POST","Blade cannot render PUT forms otherwise","It encrypts the form data"],"Laravel reads the hidden `_method` field and routes the POST as PUT."],
-["C","You submit a form and get “419 Page Expired”. What's the most likely cause?","","The CSRF token is missing or expired",["The route doesn't exist","The database is down","The validation rules failed"],"Add `@csrf` to the form, or refresh the page if the session expired."],
-["C","`Post::create($request->all())` throws `MassAssignmentException`. Why?","","The model doesn't allow those fields via `$fillable`",["The table doesn't exist","The request has no CSRF token","`create()` only accepts one field"],"Add the allowed columns to `$fillable` (and prefer `validated()` data over `all()`)."],
-["C","Why is `Post::create($request->all())` risky even with `$guarded = []`?","","Users could submit extra fields (like `is_admin`) that get saved",["It's slower than `save()`","It skips the `created_at` timestamp","It always creates duplicate rows"],"Whitelisting with `$fillable` and using validated data protect against this."],
-["C","What's the difference between `find()` and `findOrFail()`?","","`find()` returns null when missing; `findOrFail()` throws an exception that becomes a 404",["`find()` searches by name; `findOrFail()` by id","`findOrFail()` is deprecated","There's no difference"],"Use `findOrFail()` in controllers so missing records show a proper 404."],
-["C","What's the difference between `get()` and `first()`?","","`get()` returns a Collection of all matches; `first()` returns a single model or null",["`get()` returns one row; `first()` returns all rows","`first()` always throws if nothing matches","They're identical"],"Use `first()` when you expect one result."],
-["C","What happens when `$request->validate()` fails in a normal web request?","","Laravel redirects back with errors and the old input flashed to the session",["The app crashes with a 500 error","The data is saved anyway","Laravel returns a blank page"],"That's why `@error` and `old()` work right after a failed submit."],
-["C","By default, how does route model binding find the model for `/posts/{post}`?","","By the primary key (`id`)",["By the `slug` column","By the `title` column","By the `created_at` date"],"Use `{post:slug}` in the route, or override `getRouteKeyName()` in the model, to bind by another column."],
-["C","What is the N+1 query problem?","","Running 1 query for a list plus 1 more query per item to load its relationship",["Having N+1 columns in a table","Running a query one extra time on error","Creating N+1 duplicate rows"],"Looping 50 posts and calling `$post->user` runs 51 queries. `with('user')` fixes it."],
-["C","Why paginate instead of using `Post::all()` on a listing page?","","It loads only one page of rows, which saves memory and keeps pages fast",["`all()` doesn't return models","Pagination encrypts the data","`all()` can't be used in Blade"],"With thousands of rows, `all()` slows the page and wastes memory."],
-["C","Why use migrations instead of creating tables manually in phpMyAdmin?","","They're versioned in code, so every environment gets the same schema",["phpMyAdmin can't create tables","Migrations make queries faster","Laravel can't read manually created tables"],"Migrations can be rolled back, reviewed in Git, and run on any machine."],
-["C","What does a migration's `down()` method do?","","It reverses the changes made in `up()`",["It deletes the migration file","It runs after `up()` every time","It downgrades Laravel"],"`migrate:rollback` calls `down()`, for example `Schema::dropIfExists('posts')`."],
-["C","What's the difference between a seeder and a factory?","","A factory defines how to fake one model; a seeder decides what data to insert, often using factories",["They are the same thing","A seeder creates tables; a factory deletes them","Factories only work in production"],"Seeders orchestrate; factories generate."],
-["C","Why redirect after a successful POST instead of returning a view directly (Post/Redirect/Get)?","","Refreshing the page won't resubmit the form and create duplicates",["Views can't be returned from POST routes","Redirects are required for CSRF","It's faster for the database"],"After `store()`, redirect to `index` or `show` so a refresh only repeats a harmless GET."],
-["C","Why shouldn't deleting be done with a plain `<a href=\"/posts/5/delete\">` link?","","GET requests should never change data; links can be prefetched, crawled, or forged",["Links can't contain numbers","Laravel can't route GET requests","Anchor tags are deprecated"],"Use a form with `@csrf` and `@method('DELETE')`."],
-["C","What does `forceDelete()` do on a model that uses SoftDeletes?","","Permanently removes the row from the database",["Sets `deleted_at` to now","Restores the record","Deletes only related records"],"Normal `delete()` only soft-deletes. `forceDelete()` bypasses that."],
-["C","After soft-deleting a post, does `Post::all()` still include it?","","No, soft-deleted rows are excluded unless you use `withTrashed()`",["Yes, always","Only in Blade views","Only when `APP_DEBUG` is true"],"A global scope hides rows where `deleted_at` is not null."],
-["C","What table name does Laravel assume for a model named `Category`?","","categories",["category","Category","tbl_category"],"Laravel uses the snake_case plural. Override it with `protected $table` if needed."],
-["C","What's the difference between `{{ $title }}` and `{!! $title !!}` in Blade?","","`{{ }}` escapes HTML to prevent XSS; `{!! !!}` prints raw HTML",["`{!! !!}` escapes HTML; `{{ }}` doesn't","They're identical","`{!! !!}` is for comments"],"Only use `{!! !!}` for HTML you trust completely."],
-["C","Why move validation into a Form Request class?","","It keeps controllers slim and makes rules reusable and testable",["Controllers can't validate data","Form Requests skip CSRF checks","It makes validation optional"],"The controller method receives already-validated data."],
-["C","What's the difference between PUT and PATCH for updates?","","PUT replaces the whole resource; PATCH changes only some fields",["PATCH replaces everything; PUT changes some fields","PUT is for creating; PATCH is for deleting","There's no difference at all"],"Laravel's resource routes accept both for `update()`."],
-["C","When should you wrap several related writes in `DB::transaction()`?","","When they must all succeed or all fail together",["Whenever you read data","Only when using SQLite","When rendering Blade views"],"If an exception is thrown inside the closure, every change is rolled back."],
-["C","What does `$post->save()` do if the model already exists in the database?","","It runs an UPDATE for the changed attributes",["It inserts a duplicate row","It throws an exception","It deletes and re-creates the row"],"Eloquent tracks whether a model exists and issues INSERT or UPDATE accordingly."],
-["C","Where are database credentials normally configured in a Laravel app?","","In the `.env` file (read by `config/database.php`)",["In `routes/web.php`","In each model","In the Blade layout"],"Keys like `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` live in `.env`."],
-["C","What's the best way to stop users from editing posts they don't own?","","Authorization with policies or gates, e.g. `$this->authorize('update', $post)`",["Hide the Edit button in Blade only","Use a longer CSRF token","Disable route model binding"],"Hiding buttons isn't enough, because users can still send requests directly. Check on the server."],
-["C","Which command shows which URL maps to which controller method?","","`php artisan route:list`",["`php artisan migrate:status`","`php artisan view:list`","`php artisan make:route`"],"It's the quickest way to debug a 404 or a wrong controller action."]
-];
+<h2 id="b3">B3 Listing detail and stage tracker</h2><p class="file">B3_LISTING_DETAIL.md · ShowListing, ListingStageTracker</p>
+<p><code>GET /listings/{id}</code> returns the listing plus <code>current_stage</code> and exactly 4 <code>stages[]</code> for the progress tracker. Locked listings return 403. The stage is decided top to bottom, first match wins, and each rule checks the clock as well as the stored status:</p>
+<pre>cancelled → picked_up → expired (or pickup_end past) → claimed → partners_only (window still future) → open</pre>
 
-const Q_REST = [
-// ---------- TERMS ----------
-["T","What does REST stand for?","","Representational State Transfer",["Remote Execution Service Transfer","Resource Endpoint Sync Technology","Request–Response Standard Transport"],"REST is an architectural style for networked APIs, described by Roy Fielding in 2000."],
-["T","What is an API?","","Application Programming Interface: a defined way for programs to communicate",["Automated Page Indexer","A database engine","A web hosting plan"],"A REST API lets clients like mobile apps or SPAs read and change data over HTTP."],
-["T","What is an endpoint?","","A specific URL plus HTTP method that a client can call, e.g. `GET /api/posts`",["The last line of a controller","The server's IP address","A database table"],"Each endpoint performs one action on a resource."],
-["T","In REST, what is a “resource”?","","Any thing the API exposes and identifies by URL, such as a post or a user",["A server's CPU and RAM","A CSS or JS file","A Laravel service provider"],"Resources are nouns: `/posts`, `/posts/5`, `/users/3/orders`."],
-["T","What is JSON?","","JavaScript Object Notation: a lightweight text format for structured data",["Java Serialized Object Network","A database engine","A JavaScript framework"],"Most REST APIs send and receive JSON, e.g. `{\"id\": 1, \"title\": \"Hello\"}`."],
-["T","What does it mean that REST is “stateless”?","","Each request carries everything the server needs; the server keeps no client session between requests",["The API cannot store data in a database","Responses never change","The server restarts after every request"],"That's why APIs send a token with every request instead of relying on a session cookie."],
-["T","What does “idempotent” mean for an HTTP method?","","Repeating the same request has the same effect as sending it once",["The request is always fast","The request never changes data","The request requires authentication"],"PUT and DELETE are idempotent. POST is not, because two POSTs usually create two records."],
-["T","What is a “safe” HTTP method?","","One that doesn't change server data, like GET or HEAD",["One that uses HTTPS","One that requires a token","One that can't return errors"],"Safe methods should only read. Never change data in a GET handler."],
-["T","What is an HTTP status code?","","A 3-digit number in the response that tells the client the outcome",["A unique ID for each request","The server's port number","An error message written in JSON"],"2xx = success, 3xx = redirection, 4xx = client error, 5xx = server error."],
-["T","What is the request body (payload)?","","The data sent with a request, typically JSON in POST, PUT, or PATCH",["The URL of the request","The list of response headers","The status code"],"GET requests normally carry no body. Filters go in query parameters instead."],
-["T","What are HTTP headers?","","Key-value metadata sent with requests and responses, like `Content-Type` or `Authorization`",["The first lines of a JSON body","HTML `<head>` tags","Database column names"],"Headers describe the message: its format, authentication, caching, and more."],
-["T","What is a Bearer token?","","An access token sent in the `Authorization` header; whoever holds it gets access",["A token stored in a cookie only","A password hash","A CSRF token"],"Format: `Authorization: Bearer <token>`. Always send it over HTTPS."],
-["T","What is Laravel Sanctum?","","A lightweight package for API token and SPA authentication",["Laravel's ORM","A rate-limiting package","A REST client for testing"],"Sanctum issues personal access tokens for mobile apps and simple APIs, and supports cookie auth for SPAs."],
-["T","What is Laravel Passport?","","A full OAuth2 server implementation for Laravel",["A CSS framework","A tool for generating migrations","Laravel's file storage driver"],"Use Passport when you need OAuth2 flows (e.g. third-party apps). Sanctum is simpler for first-party clients."],
-["T","What is an API Resource (`JsonResource`) in Laravel?","","A class that transforms a model into a JSON response shape",["A route that returns JSON","A database table for API logs","A controller with seven methods"],"It controls exactly which fields appear and how they're named or formatted."],
-["T","What is rate limiting (throttling)?","","Limiting how many requests a client can make in a time window",["Compressing responses","Caching database queries","Limiting the size of JSON bodies"],"Exceeding the limit returns 429 Too Many Requests."],
-["T","What is CORS?","","Cross-Origin Resource Sharing: browser rules about calling an API from another domain",["A JSON formatting standard","A Laravel authentication guard","A type of HTTP status code"],"If your frontend on `localhost:5173` calls an API on `localhost:8000`, the API must allow that origin."],
-["T","What is API versioning?","","Keeping several versions of an API (e.g. `/api/v1`, `/api/v2`) so changes don't break existing clients",["Tracking API code in Git","Upgrading Laravel","Numbering each request"],"Clients on v1 keep working while new clients use v2."],
-["T","What is a query parameter?","","A key-value pair after `?` in a URL, e.g. `/api/posts?page=2&sort=title`",["A value in the JSON body","A segment like `/posts/5`","A header value"],"Query parameters are typical for filtering, sorting, searching, and pagination."],
-["T","What is a path (route) parameter?","","A variable part of the URL path, e.g. the `5` in `/api/posts/5`",["A query string value","A header","A cookie"],"In Laravel, `{post}` in `/posts/{post}` is a route parameter."],
-["T","What does the `Accept` header do?","","Tells the server which response format the client wants, e.g. `application/json`",["Tells the server the format of the request body","Authenticates the user","Sets the response status code"],"Sending `Accept: application/json` makes Laravel return JSON errors instead of HTML redirects."],
-["T","What does the `Content-Type` header describe?","","The format of the body being sent, e.g. `application/json`",["The format the client wants back","The length of the URL","The user's language"],"For JSON requests, set `Content-Type: application/json` so the server parses the body correctly."],
-["T","What is Postman?","","A tool for sending HTTP requests and testing APIs",["A Laravel mail driver","A PHP extension","A database GUI"],"Postman (or Insomnia, Thunder Client, curl) lets you test endpoints without a frontend."],
-["T","What is HATEOAS?","","Hypermedia As The Engine Of Application State: responses include links to related actions",["A Laravel caching driver","An HTTP status code family","An encryption standard"],"Example: a post response including `links: { self, comments }`. It's part of strict REST but optional in most APIs."],
-["T","What is the OpenAPI Specification (Swagger)?","","A standard format for describing REST API endpoints, parameters, and responses",["A Laravel package for tokens","A database migration format","A rate limiter"],"OpenAPI docs can generate interactive documentation and client code."],
-["T","What is a personal access token in Sanctum?","","A token issued to a user that the client sends to authenticate API requests",["A password reset link","A CSRF token","A session cookie"],"Tokens are stored hashed in the `personal_access_tokens` table."],
-["T","What are token “abilities” in Sanctum?","","Permissions attached to a token, e.g. `['posts:read']`",["The token's expiry date","The user's roles in the database","The HTTP methods allowed by CORS"],"Check them with `$request->user()->tokenCan('posts:read')`."],
-["T","What is a nested resource?","","A resource accessed through its parent, like `/posts/5/comments`",["A JSON object inside an array","A controller inside a folder","A migration that creates two tables"],"Nesting expresses ownership. Keep it shallow (one level) for readability."],
-["T","What is a webhook?","","An HTTP request a service sends to your URL when an event happens",["A Laravel middleware","A type of database index","A request that the client polls repeatedly"],"Example: a payment provider POSTing to `/api/webhooks/payment` when a payment succeeds."],
+<h2 id="b4">B4 Claim, accept, decline</h2><p class="file">B4_Claim_a_Listing.md · ClaimListing, AcceptClaim, DeclineClaim, ReopenListing</p>
+<p><code>POST /listings/{id}/claim</code> runs <code>ClaimListing</code>: restriction check, then in a transaction lock the user row and listing row, and run the checks in order: first claim by this user, not already taken (409), still open, not partners-only, under the holding limit (recipient 1, charity 3). Then it creates a <code>pending</code> claim with a random 4-digit code and <code>hold_expires_at = pickup_end</code>.</p>
+<p>The vendor accepts or declines. Decline calls <code>ReopenListing</code>, which puts the listing back to <code>priority</code> or <code>public</code>.</p>
+<div class="ask">How do you stop two people claiming the same food at the same instant? <code>lockForUpdate()</code> inside a transaction: the second request waits, then sees the claim and gets 409. A unique DB index is the backstop.</div>
 
-// ---------- FILL IN THE BLANK ----------
-["S","Set up API routing and Sanctum in Laravel 11+.","php artisan install:____","api",["sanctum","rest","routes"],"Laravel 11 doesn't ship `routes/api.php` by default. `install:api` creates it and installs Sanctum."],
-["S","API routes are defined in this file.","routes/____.php","api",["web","rest","json"],"Routes in `routes/api.php` are stateless and automatically prefixed with `/api`."],
-["S","Routes in `routes/api.php` are automatically prefixed with…","GET http://localhost:8000/____/posts","api",["v1","rest","json"],"`Route::get('/posts', ...)` in api.php becomes `/api/posts`."],
-["S","Register CRUD routes for an API (no create/edit form routes).","Route::____('posts', PostController::class);","apiResource",["resource","restResource","jsonResource"],"`apiResource` registers index, store, show, update, destroy, and skips create/edit."],
-["S","Generate a controller without the create and edit methods.","php artisan make:controller Api/PostController --____","api",["rest","json","resource-only"],"`--api` generates the five API methods only."],
-["S","Return JSON with a 201 Created status.","return response()->____($post, 201);","json",["send","api","data"],"`response()->json()` sets `Content-Type: application/json` and encodes the data."],
-["S","Return an empty 204 No Content response.","return response()->____();","noContent",["empty","none","status204"],"`noContent()` is common after a successful DELETE."],
-["S","Generate an API Resource class.","php artisan make:____ PostResource","resource",["transformer","json","api"],"The class is created in `app/Http/Resources`."],
-["S","API Resource classes extend this base class.","class PostResource extends ____\n{\n}","JsonResource",["Resource","ApiResource","Controller"],"`Illuminate\\Http\\Resources\\Json\\JsonResource` is the base for single-model resources."],
-["S","Define the JSON shape of a resource.","public function ____(Request $request): array\n{\n    return [\n        'id' => $this->id,\n        'title' => $this->title,\n    ];\n}","toArray",["toJson","format","transform"],"Laravel calls `toArray()` when converting the resource into a response."],
-["S","Return one post through its resource.","return new PostResource(____);","$post",["Post::class","'post'","$request"],"Wrap the model instance; `$this` inside the resource then refers to it."],
-["S","Return a list of posts through the resource.","return PostResource::____(Post::paginate(10));","collection",["many","list","array"],"`collection()` maps every item. With a paginator, `links` and `meta` are added automatically."],
-["S","Only include comments if they were eager loaded.","'comments' => CommentResource::collection($this->____('comments')),","whenLoaded",["ifLoaded","loaded","with"],"`whenLoaded()` prevents N+1 queries by skipping unloaded relationships."],
-["S","Remove the outer `data` wrapper from all resources.","JsonResource::____();","withoutWrapping",["unwrap","noWrap","disableData"],"Call it in `AppServiceProvider::boot()` if you don't want responses wrapped in `data`."],
-["S","Set a custom status code on a resource response.","return (new PostResource($post))\n    ->response()\n    ->____(201);","setStatusCode",["status","code","withStatus"],"`response()` turns the resource into a JsonResponse you can modify."],
-["S","Let the User model issue Sanctum tokens.","use Laravel\\Sanctum\\____;\n\nclass User extends Authenticatable\n{\n    use HasApiTokens;\n}","HasApiTokens",["Tokenable","ApiTokens","UsesSanctum"],"The `HasApiTokens` trait adds `createToken()` and the `tokens()` relationship."],
-["S","Issue a new token for the user.","$token = $user->____('mobile-app')->plainTextToken;","createToken",["newToken","issueToken","token"],"The string argument is the token's name, which helps identify devices."],
-["S","Get the token string to send back to the client.","$token = $user->createToken('app')->____;","plainTextToken",["token","value","secret"],"The plain text value is only available now. The database stores a hash."],
-["S","Protect routes with Sanctum token authentication.","Route::middleware('auth:____')->group(function () {\n    Route::apiResource('posts', PostController::class);\n});","sanctum",["api","token","bearer"],"`auth:sanctum` rejects requests without a valid token with 401."],
-["S","Send the token in the request header.","Authorization: ____ 1|aBcD3fGh...","Bearer",["Token","Basic","Key"],"Sanctum reads the token from `Authorization: Bearer ...`."],
-["S","Ask the server for JSON responses.","Accept: application/____","json",["api","text","rest"],"With this header, Laravel returns JSON validation errors (422) and JSON 401/404 errors."],
-["S","Limit a route group to 60 requests per minute.","Route::middleware('throttle:____')->group(function () {\n    // ...\n});","60,1",["1,60","60/min","60:per-minute"],"`throttle:60,1` means 60 attempts per 1 minute. Over the limit, clients get 429."],
-["S","Log out by revoking only the token used for this request.","$request->user()->____()->delete();","currentAccessToken",["token","activeToken","lastToken"],"This logs out the current device and keeps the others signed in."],
-["S","Revoke all of a user's tokens (log out everywhere).","$request->user()->____()->delete();","tokens",["allTokens","accessTokens","sessions"],"`tokens()` is a relationship, so `delete()` removes every token row."],
-["S","Group routes under a version prefix.","Route::prefix('____')->group(function () {\n    Route::apiResource('posts', PostController::class);\n});","v1",["version","1.0","latest"],"The full URL becomes `/api/v1/posts`."],
-["S","Return the authenticated user.","Route::middleware('auth:sanctum')->get('/user', function (Request $request) {\n    return $request->____();\n});","user",["auth","me","token"],"`$request->user()` returns the user who owns the token."],
-["S","Delete post 1 with curl.","curl -X ____ http://localhost:8000/api/posts/1 \\\n  -H \"Accept: application/json\"","DELETE",["REMOVE","DESTROY","POST"],"`-X` sets the HTTP method."],
-["S","Send JSON from JavaScript with fetch.","fetch('/api/posts', {\n  method: 'POST',\n  headers: { 'Content-Type': '____' },\n  body: JSON.stringify(data)\n});","application/json",["text/json","json","application/x-www-form-urlencoded"],"The server uses `Content-Type` to know how to parse the body."],
-["S","Convert a JavaScript object to a JSON string for the request body.","body: JSON.____(data)","stringify",["parse","encode","toString"],"`JSON.parse()` does the reverse: string → object."],
-["S","Call an external API with Laravel's HTTP client.","$response = Http::____('https://api.example.com/posts');","get",["fetch","request","call"],"`Illuminate\\Support\\Facades\\Http` wraps Guzzle with a fluent API."],
-["S","Attach a bearer token with the HTTP client.","Http::____($token)->post('https://api.example.com/posts', $data);","withToken",["bearer","auth","withBearer"],"`withToken()` sets the `Authorization: Bearer ...` header."],
-["S","Decode the JSON body of an HTTP client response.","$data = $response->____();","json",["decode","body","array"],"`json()` returns the decoded array. `body()` returns the raw string."],
-["S","Send a JSON POST in a feature test.","$this->____('/api/posts', ['title' => 'Hello'])\n     ->assertStatus(201);","postJson",["post","jsonPost","sendJson"],"`postJson()` sends JSON and sets `Accept: application/json`."],
-["S","Assert the response status in a test.","$response->____(200);","assertStatus",["assertCode","expectStatus","statusIs"],"Shortcuts like `assertOk()` and `assertCreated()` also exist."],
-["S","Check a user's login credentials.","if (! Auth::____($request->only('email', 'password'))) {\n    return response()->json(['message' => 'Invalid credentials'], 401);\n}","attempt",["login","check","verify"],"`Auth::attempt()` returns true if the credentials match."],
-["S","Verify a plain password against a stored hash.","if (Hash::____($request->password, $user->password)) {","check",["verify","compare","equals"],"`Hash::check()` is the safe way to compare passwords."],
-["S","Hash a password before saving a new user.","'password' => ____::make($request->password),","Hash",["Crypt","Bcrypt","Password"],"Never store plain passwords. `Hash::make()` uses bcrypt or argon by default."],
-["S","Only register the index and show API routes.","Route::apiResource('posts', PostController::class)->____(['index', 'show']);","only",["just","limit","include"],"Use `except()` to exclude specific actions instead."],
-["S","Check a Sanctum token ability.","if ($request->user()->____('posts:delete')) {","tokenCan",["can","hasAbility","allows"],"`tokenCan()` checks the abilities given when the token was created."],
+<h2 id="b5">B5 Confirm pickup with the code</h2><p class="file">B5_Confirm_Pickup.md · VerifyPickupCode, CompletePickup</p>
+<p>Two ways to finish: the claimer enters the code (<code>/listings/{id}/verify-code</code>), or the vendor taps confirm. The code is compared with <code>hash_equals()</code>, a constant-time comparison. Wrong codes give 422 with tries left; after 5 the claimer gets 429. The attempt counter is saved and committed before the error is returned, so it can’t be reset by retrying. The route is also rate-limited with <code>throttle:10,1</code> (10 requests per minute).</p>
 
-// ---------- CONCEPTS ----------
-["C","Which HTTP method is used to read (retrieve) data?","","GET",["POST","PUT","DELETE"],"GET is safe and idempotent: it should never change data."],
-["C","Which HTTP method is typically used to create a new resource?","","POST",["GET","PUT","PATCH"],"`POST /api/posts` creates a post and usually returns 201."],
-["C","What's the difference between PUT and PATCH?","","PUT replaces the whole resource; PATCH updates only the fields sent",["PATCH replaces the resource; PUT updates part of it","PUT creates; PATCH deletes","They're unrelated to updating"],"In practice many Laravel APIs treat both the same, but the intent differs."],
-["C","Which method is NOT idempotent?","","POST",["GET","PUT","DELETE"],"Sending the same POST twice usually creates two records."],
-["C","What does status code 200 mean?","","OK: the request succeeded",["Created","No Content","Accepted for later processing"],"The standard response for a successful GET or update."],
-["C","What does status code 201 mean?","","Created: a new resource was made",["OK with no body","Moved permanently","Unauthorized"],"Return 201 after a successful POST, often with the new resource in the body."],
-["C","What does status code 204 mean?","","No Content: success, with an empty body",["Not found","Created","Server error"],"Common after a successful DELETE."],
-["C","What does status code 400 mean?","","Bad Request: the request is malformed",["Unauthorized","Server crashed","Created"],"Example: invalid JSON syntax in the body."],
-["C","What's the difference between 401 and 403?","","401 = not authenticated (no/invalid token); 403 = authenticated but not allowed",["401 = not allowed; 403 = not authenticated","Both mean the route doesn't exist","401 is a server error; 403 is a client error"],"401: “Who are you?” 403: “I know who you are, and you can't do this.”"],
-["C","What does status code 404 mean?","","Not Found: the resource or route doesn't exist",["Forbidden","Validation failed","Too many requests"],"Route model binding returns 404 when no record matches the id."],
-["C","What status does Laravel return when API validation fails?","","422 Unprocessable Content (Unprocessable Entity)",["400 Bad Request","500 Internal Server Error","302 Found"],"The JSON body includes a `message` and an `errors` object keyed by field."],
-["C","What does status code 429 mean?","","Too Many Requests: the client hit the rate limit",["Request timeout","Payload too large","Conflict"],"Clients should wait (see the `Retry-After` header) before retrying."],
-["C","What does status code 500 mean?","","Internal Server Error: something broke on the server",["The client sent bad data","The resource was deleted","The user isn't logged in"],"5xx errors are the server's fault. Check `storage/logs/laravel.log`."],
-["C","What does status code 405 mean?","","Method Not Allowed: the route exists but not for that HTTP method",["Not found","Unauthorized","Gone"],"Example: sending DELETE to a route defined only for GET."],
-["C","What's the difference between `Route::resource` and `Route::apiResource`?","","`apiResource` leaves out the `create` and `edit` routes, which only serve HTML forms",["`apiResource` adds authentication automatically","`resource` only works for APIs","They're identical"],"APIs don't render forms, so those two routes aren't needed."],
-["C","Which endpoint name follows REST conventions best?","","`GET /api/posts`",["`GET /api/getAllPosts`","`POST /api/fetchPosts`","`GET /api/posts/list/all`"],"Use plural nouns for resources and let the HTTP method express the action."],
-["C","Which is the RESTful way to update post 5?","","`PUT /api/posts/5`",["`POST /api/updatePost?id=5`","`GET /api/posts/5/update`","`PUT /api/posts/update/5`"],"The URL names the resource; the verb names the action."],
-["C","Where should filtering options like status and sorting go in a REST GET request?","","Query parameters, e.g. `/api/posts?status=published&sort=-created_at`",["In the JSON body","In the URL path as `/posts/published/sort`","In the `Authorization` header"],"GET requests normally have no body, and query parameters keep URLs cacheable."],
-["C","Why use API Resources instead of returning models directly?","","To control exactly which fields are exposed and how they're formatted",["Models can't be converted to JSON","Resources make queries faster","Resources are required for routes to work"],"You can rename fields, format dates, and hide internal columns consistently."],
-["C","How do you keep a user's password hash out of JSON responses when returning the model?","","Add it to the model's `$hidden` array",["Add it to `$fillable`","Use `@csrf`","Set `APP_DEBUG=false`"],"Laravel's default User model already hides `password` and `remember_token`."],
-["C","Why does a validation error in your API return an HTML redirect instead of JSON?","","The request didn't send `Accept: application/json`",["The API has no routes","Sanctum is not installed","The controller returns a view"],"Laravel decides between a redirect and a JSON 422 based on whether the client expects JSON."],
-["C","When would you choose Passport over Sanctum?","","When you need a full OAuth2 server, e.g. letting third-party apps access users' data",["Whenever you build a mobile app","For any API that uses JSON","When you want simpler setup"],"Sanctum covers first-party SPAs and mobile apps with less complexity."],
-["C","Why can you only show a Sanctum token's plain text once?","","The database stores only a hash of the token",["Tokens expire after one use","Laravel encrypts it with the user's password","It's a security setting you can turn off"],"If the client loses it, issue a new token."],
-["C","Why don't token-authenticated API routes need CSRF tokens?","","CSRF relies on browsers sending cookies automatically; bearer tokens aren't sent automatically",["API routes are always public","JSON can't be forged","Sanctum disables all security checks"],"The client must deliberately attach the token, so a malicious site can't ride on it."],
-["C","A Vue app on `localhost:5173` gets a CORS error calling your API on `localhost:8000`. What's the fix?","","Allow that origin in the API's CORS configuration",["Switch from GET to POST","Disable JSON","Add `@csrf` to the Vue component"],"Laravel handles CORS through its CORS middleware and `config/cors.php` (publish it with `php artisan config:publish cors`)."],
-["C","Why version an API (`/api/v1`)?","","So breaking changes can ship in a new version without breaking existing clients",["Versioning makes responses faster","Laravel requires it","It replaces authentication"],"Mobile apps especially can't be forced to update immediately."],
-["C","Why should a REST API return a consistent error format?","","Clients can handle all errors with the same logic",["It makes the server faster","HTTP requires it","So errors can be cached"],"For example, always `{ \"message\": \"...\", \"errors\": { ... } }`."],
-["C","What does `Post::paginate(10)` add when returned through an API Resource collection?","","`links` and `meta` objects with page info",["Nothing; only the data array is returned","A `next_token` cursor header","An HTML pagination bar"],"`meta` includes `current_page`, `last_page`, `per_page`, and `total`."],
-["C","Why should an API that uses bearer tokens always run over HTTPS?","","Tokens sent over plain HTTP can be intercepted and reused",["HTTPS makes JSON smaller","Bearer tokens only work on port 443","Laravel blocks HTTP in production"],"Anyone who copies the token can act as the user until it's revoked."],
-["C","Why does a DELETE request count as idempotent even though the second call returns 404?","","The server's state is the same after one call or many: the resource is gone",["Because it returns the same status every time","Because DELETE never changes data","It isn't idempotent"],"Idempotency is about the effect on the server, not identical responses."],
-["C","Where is the default `api` rate limiter defined in a modern Laravel app?","","In a service provider's `boot()` method using `RateLimiter::for('api', ...)`",["In `.env` as `API_LIMIT`","In each controller's constructor","In `routes/web.php`"],"You can customize it, e.g. `Limit::perMinute(60)->by($request->user()?->id ?: $request->ip())`."],
-["C","What does a `Location` header in a 201 response usually contain?","","The URL of the newly created resource",["The server's physical location","The client's IP address","The token expiry time"],"Example: `Location: /api/posts/42` after creating post 42."]
-];
+<h2 id="b6">B6 Cancel a claim and My Claims</h2><p class="file">B6_Cancel_Claim_and_My_Claims.md · CancelClaim, ListMyClaims</p>
+<p><code>POST /listings/{id}/cancel</code> locks listing then claim, marks the claim <code>cancelled</code>, and reuses <code>ReopenListing</code>: back to <code>priority</code> if the window is still open, otherwise <code>public</code>. The user can’t re-claim the same listing. <code>GET /my-claims</code> returns <code>waiting</code> and <code>picked_up</code> groups, plus a joined <code>data</code> array so the existing frontend works unchanged. Eager loading prevents N+1 queries.</p>
 
+<h2 id="b7">B7 Partners and linking</h2><p class="file">B7_Partners_and_Linking.md · RequestPartnership, LinkCharity, MovePartnerUp</p>
+<p>Charities request a link (<code>pending</code>); vendors approve, decline, link directly, unlink, or move a partner up the priority order. A link is unique per vendor–charity pair, and only <code>approved</code> links count during the partners-only window. Declined rows are kept for history.</p>
 
-const TOPICS = [
-  {id:"intervention", label:"Intervention Image", items:Q_INTERVENTION,
-   intro:"Image handling in Laravel with Intervention Image: installing it, drivers, resizing, effects, watermarks, encoding, and storing uploads."},
-  {id:"crud", label:"Laravel CRUD", items:Q_CRUD,
-   intro:"Create, Read, Update, Delete in Laravel: migrations, Eloquent models, resource controllers, routes, Blade forms, validation, and pagination."},
-  {id:"rest", label:"REST API", items:Q_REST,
-   intro:"REST principles and building JSON APIs in Laravel: HTTP methods and status codes, apiResource, API Resources, Sanctum tokens, and testing."}
-];
-const TYPE_LABEL = {T:"Term", S:"Fill in the blank", C:"Concept"};
-const LETTERS = "ABCD";
+<h2 id="b8">B8 Standing or manual pickup</h2><p class="file">B8_Pickup_Settings.md · UpdatePickupSettings, CharityPartnersView</p>
+<p><code>PUT /partners/pickup-settings</code> saves, per approved vendor, either <code>manual</code> or <code>standing</code> with days and a time window. Validation uses <code>exclude_unless</code> so days and times are ignored for manual. The save is all-or-nothing: one bad vendor in the list saves none. Days are stored in week order.</p>
 
-// ---------- persistence (optional) ----------
-const STORE_KEY = "laravel-reviewer-v1";
-let answers = {};
-try { answers = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch(e) { answers = {}; }
-function persist(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(answers)); } catch(e){} }
-TOPICS.forEach(t => { if(!answers[t.id]) answers[t.id] = {}; });
+<h2 id="b9">B9 Standing auto-claim</h2><p class="file">B9_Standing_Pickup_Auto_Claim.md · AutoClaimListing</p>
+<p>When a listing is posted, and every minute, the server claims matching listings for charities with a standing arrangement. It calls B4’s own <code>ClaimListing</code>, so every rule and lock applies; the claim is just marked <code>is_auto = true</code> and still starts <code>pending</code>. A match means the weekday (in Asia/Manila time) is in <code>pickup_days</code> and the windows overlap:</p>
+<pre>windowStart &lt; pickup_end  &amp;&amp;  windowEnd &gt; pickup_start</pre>
 
-// ---------- stable option shuffling ----------
-function hash(s){ let h = 2166136261; for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h,16777619); } return h>>>0; }
-function rng(seed){ return function(){ seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }; }
-TOPICS.forEach(t => t.items.forEach((q, i) => {
-  const opts = [{text:q[3], ok:true}].concat(q[4].map(w => ({text:w, ok:false})));
-  const r = rng(hash(t.id + i + q[1]));
-  for(let k=opts.length-1;k>0;k--){ const j = Math.floor(r()*(k+1)); [opts[k],opts[j]] = [opts[j],opts[k]]; }
-  q.opts = opts;
-}));
+<h2 id="b10">B10 Cascade scheduler</h2><p class="file">B10_Cascade_Scheduler.md · ExpireClaimHolds, ExpireListings, OpenListingsToPublic</p>
+<p>Three commands run every minute, in order: expire holds (pending → <code>expired</code>, accepted → <code>no_show</code> after a 30-minute grace), expire listings past <code>pickup_end</code>, and open priority listings to public. Each is idempotent: running it twice does nothing extra.</p>
+<div class="ask">What if the scheduler is late? Nothing breaks. Every decision point already compares timestamps with the clock; the scheduler only makes the stored data catch up.</div>
 
-// ---------- helpers ----------
-function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-function inline(s){ return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>"); }
-function codeBlock(s){ return esc(s).replace(/____/g, '<span class="blank">____</span>'); }
+<h2 id="b11">B11 No-shows and restrictions</h2><p class="file">B11_No_Shows_and_Restrictions.md · ApplyNoShowStrike, ExcuseNoShow, RestrictionView</p>
+<p>Each <code>no_show</code> is a strike given in the same transaction: 1st = 24h, 2nd = 48h from <code>pickup_end</code>, 3rd = permanent. A vendor can excuse a missed pickup, which removes the strike and recomputes the restriction. <code>/me</code> now includes a <code>restriction</code> object that drives the Restricted page. Restricted users can’t claim, including auto-claims.</p>
 
-let current = "intervention", filter = "all", hideAnswered = false;
-try { const h = location.hash.slice(1); if(TOPICS.some(t=>t.id===h)) current = h; } catch(e){}
+<h2 id="b12">B12 Live polling with ETags</h2><p class="file">B12_Live_Polling.md · EtagForPolling middleware</p>
+<p>The frontend polls every 5–30 seconds. The middleware hashes the JSON (minus <code>server_time</code>) into a weak ETag. If the browser’s <code>If-None-Match</code> matches, the server returns an empty <code>304</code>. Headers <code>private, no-cache</code> and <code>Vary: Authorization</code> keep data fresh and per-user. No frontend change was needed.</p>
+<div class="ask">Why ETag over updated_since? It catches rows that leave a list and clock-driven changes, and the browser handles it automatically.</div>
 
-function topic(){ return TOPICS.find(t => t.id === current); }
-function score(t){
-  const a = answers[t.id]; let answered = 0, correct = 0;
-  for(const k in a){ answered++; if(t.items[k] && t.items[k].opts[a[k]] && t.items[k].opts[a[k]].ok) correct++; }
-  return {answered, correct, total:t.items.length};
-}
-
-function renderTabs(){
-  document.getElementById("tabs").innerHTML = TOPICS.map(t => {
-    const s = score(t);
-    return `<button class="${t.id===current?'active':''}" data-t="${t.id}">${esc(t.label)} <span class="pill">${s.correct}/${s.total}</span></button>`;
-  }).join("");
-}
-function renderChips(){
-  const opts = [["all","All"],["T","Terms"],["S","Fill in the blank"],["C","Concepts"]];
-  const items = topic().items;
-  document.getElementById("chips").innerHTML = opts.map(([k,l]) => {
-    const n = k==="all" ? items.length : items.filter(q=>q[0]===k).length;
-    return `<button class="chip ${filter===k?'on':''}" data-f="${k}">${l} (${n})</button>`;
-  }).join("");
-}
-function renderStats(){
-  const s = score(topic());
-  const pct = s.answered ? Math.round(s.correct/s.answered*100) : 0;
-  document.getElementById("stats").innerHTML =
-    `<span>Answered <b>${s.answered}/${s.total}</b></span><span>Correct <b>${s.correct}</b></span><span>Score <b>${pct}%</b></span>`;
-  document.getElementById("prog").style.width = (s.answered/s.total*100) + "%";
-}
-
-function cardHTML(t, i){
-  const q = t.items[i];
-  const chosen = answers[t.id][i];
-  const done = chosen !== undefined;
-  const right = done && q.opts[chosen].ok;
-  const opts = q.opts.map((o, k) => {
-    let cls = "opt";
-    if(done){
-      if(o.ok) cls += " is-correct";
-      else if(k === chosen) cls += " is-wrong";
-      else cls += " dim";
-    }
-    const body = q[0]==="S" ? `<code class="full">${esc(o.text)}</code>` : inline(o.text);
-    return `<button class="${cls}" data-q="${i}" data-o="${k}" ${done?"disabled":""}><span class="letter">${LETTERS[k]}</span><span class="otext">${body}</span></button>`;
-  }).join("");
-  const correctOpt = q.opts.find(o => o.ok);
-  const explain = done ? `<div class="explain ${right?'ok':'bad'}"><strong>${right ? "Correct!" : "Not quite. Answer: " + (q[0]==="S" ? "<code>"+esc(correctOpt.text)+"</code>" : inline(correctOpt.text))}</strong>${inline(q[5])}</div>` : "";
-  return `<article class="card ${done?(right?'correct':'wrong'):''}" id="q-${i}">
-    <div class="qhead"><div class="num">${i+1}.</div><div>
-      <span class="badge b-${q[0]}">${TYPE_LABEL[q[0]]}</span>
-      <div class="qtext">${inline(q[1])}</div>
-      ${q[2] ? `<pre>${codeBlock(q[2])}</pre>` : ""}
-    </div></div>
-    <div class="opts">${opts}</div>${explain}
-  </article>`;
-}
-
-function renderMain(){
-  const t = topic();
-  const idx = t.items.map((q,i)=>i).filter(i => (filter==="all" || t.items[i][0]===filter) && !(hideAnswered && answers[t.id][i]!==undefined));
-  document.getElementById("main").innerHTML =
-    `<p class="intro">${esc(t.intro)} Pick an answer to see whether it's right and why.</p>` +
-    (idx.length ? idx.map(i => cardHTML(t,i)).join("") : `<div class="empty">Nothing to show with the current filters.</div>`);
-}
-function renderAll(){ renderTabs(); renderChips(); renderStats(); renderMain(); fixOffset(); }
-function fixOffset(){ document.documentElement.style.setProperty("--hdr", document.getElementById("hdr").offsetHeight + "px"); }
-
-document.getElementById("tabs").addEventListener("click", e => {
-  const b = e.target.closest("button[data-t]"); if(!b) return;
-  current = b.dataset.t; filter = "all";
-  try { history.replaceState(null, "", "#" + current); } catch(err){}
-  renderAll(); window.scrollTo({top:0});
-});
-document.getElementById("chips").addEventListener("click", e => {
-  const b = e.target.closest("button[data-f]"); if(!b) return;
-  filter = b.dataset.f; renderChips(); renderMain();
-});
-document.getElementById("hideAnswered").addEventListener("change", e => { hideAnswered = e.target.checked; renderMain(); });
-document.getElementById("resetBtn").addEventListener("click", () => {
-  if(Object.keys(answers[current]).length === 0) return;
-  answers[current] = {}; persist(); renderAll();
-});
-document.getElementById("main").addEventListener("click", e => {
-  const b = e.target.closest("button.opt"); if(!b || b.disabled) return;
-  const t = topic(), i = +b.dataset.q;
-  answers[t.id][i] = +b.dataset.o; persist();
-  const card = document.getElementById("q-" + i);
-  card.outerHTML = cardHTML(t, i);
-  renderTabs(); renderStats();
-});
-window.addEventListener("resize", fixOffset);
-renderAll();
-</script>
-</body>
-</html>
+<h2 id="tie">How it all ties together</h2>
+<div class="tbl"><table>
+<tr><th>Shared piece</th><th>Built in</th><th>Reused by</th></tr>
+<tr><td><code>ListingViewer::isLocked()</code></td><td>B2</td><td>B3, B4</td></tr>
+<tr><td><code>ListingResource</code></td><td>B2</td><td>B3, B6</td></tr>
+<tr><td><code>ClaimListing</code></td><td>B4</td><td>B9 auto-claim</td></tr>
+<tr><td><code>ReopenListing</code></td><td>B4</td><td>B6 cancel, B10 holds</td></tr>
+<tr><td>Approved links + priority order</td><td>B7</td><td>B1, B2, B8, B9</td></tr>
+<tr><td><code>no_show</code> status</td><td>B10</td><td>B11 strikes</td></tr>
+<tr><td><code>EtagForPolling</code></td><td>B12</td><td>All polled GETs</td></tr>
+</table></div>
+<p>Three ideas carry the whole system: the clock is the source of truth, row locks with a fixed order prevent races, and the pickup code is only ever shown to the vendor.</p>
+</main></div></body></html>
